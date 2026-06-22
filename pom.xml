@@ -16,20 +16,20 @@
 
     <dependencies>
         <!-- Lombok : génère getters/setters/constructeurs via annotations -->
+        <!-- Source: https://mvnrepository.com/artifact/org.projectlombok/lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
+            <version>1.18.46</version>
             <scope>compile</scope>
-        </dependency>
-        <!-- Pilote JDBC MySQL (apporte com.mysql.cj.jdbc.Driver) -->
-        <!-- Source: https://mvnrepository.com/artifact/org.postgresql/postgresql -->
+        </dependency>        <!-- Source: https://mvnrepository.com/artifact/org.postgresql/postgresql -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>42.7.11</version>
             <scope>compile</scope>
-        </dependency>        <!-- Hibernate ORM (apporte aussi Jakarta Persistence) -->
+        </dependency>
+        <!-- Hibernate ORM (apporte aussi Jakarta Persistence) -->
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
@@ -51,7 +51,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>${lombok.version}</version>
+                            <version>1.18.46</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
