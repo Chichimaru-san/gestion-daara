@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>sn.daara</groupId>
+    <groupId>sn.l2gl.hejg.daara</groupId>
     <artifactId>projet-daara</artifactId>
     <version>1.0-SNAPSHOT</version>
 
@@ -33,7 +33,7 @@
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
-            <version>7.3.2.Final</version>
+            <version>7.3.9.Final</version>
         </dependency>
     </dependencies>
 
@@ -45,7 +45,7 @@
                 <version>3.13.0</version>
                 <configuration>
                     <!-- release couvre le JDK réellement utilisé -->
-                    <release>21</release>
+                    <release>25</release>
                     <!-- Lombok doit tourner comme processeur d'annotations à la compilation -->
                     <annotationProcessorPaths>
                         <path>
@@ -55,6 +55,35 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>sn.l2gl.hejg.daara.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

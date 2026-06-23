@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <!-- Connexion à POSTGRESQL -->
+        <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/projet-daara</property>
+        <property name="connection.username">db_daara</property> <!-- DB User -->
+        <property name="connection.password">admin@</property> <!-- DB Password -->
+
+        <property name="dialect">org.hibernate.dialect.PostgreSQLDialect</property> <!-- DB Dialect -->
+        <property name="hbm2ddl.auto">update</property> <!-- create / create-drop / update -->
+
+        <property name="show_sql">true</property> <!-- Show SQL in console -->
+        <property name="format_sql">true</property>
+        <property name="hibernate.use_sql_comments">true</property>
+
+        <!-- update : conserve les données entre deux lancements (idéal pour un CRUD) -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- Classes annotées à enregistrer -->
+
+    </session-factory>
+</hibernate-configuration>
