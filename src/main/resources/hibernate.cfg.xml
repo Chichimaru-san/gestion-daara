@@ -8,8 +8,8 @@
 
         <!-- Connexion à POSTGRESQL -->
         <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
-        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/projet-daara</property>
-        <property name="connection.username">db_daara</property> <!-- DB User -->
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/db_daara</property>
+        <property name="connection.username">postgres</property> <!-- DB User -->
         <property name="connection.password">admin@</property> <!-- DB Password -->
 
         <property name="dialect">org.hibernate.dialect.PostgreSQLDialect</property> <!-- DB Dialect -->
