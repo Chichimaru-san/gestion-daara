@@ -1,4 +1,4 @@
-package sn.l2gl.hejg.daara.hibernate.model.models;
+package sn.l2gl.hejg.daara.model.models;
 
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
