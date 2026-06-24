@@ -17,7 +17,7 @@ public class Progression {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	// TODO : décommenter quand Talibe sera créé
+	// TODO 
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "talibe_matricule")
 	private Talibe talibe;
