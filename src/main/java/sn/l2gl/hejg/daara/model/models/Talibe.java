@@ -1,24 +1,25 @@
 package sn.l2gl.hejg.daara.model.models;
+import lombok.*;
+import sn.l2gl.hejg.daara.model.models.Classe;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "talibes")
 @Setter
 @Getter
 @AllArgsConstructor
-@NoArgsConstructor(force = true)
+@NoArgsConstructor
+@ToString
+@EqualsAndHashCode
 public class Talibe {
 
     @Id
     @Column(length = 200,unique = true)
-    private final String matricule;
+    private String matricule;
 
     @Column(length = 200, name = "nom")
     private String nom;
@@ -38,6 +39,7 @@ public class Talibe {
 
 
     @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(name = "classe_code")
-    Classe classe;
+    @JoinColumn(name = "classe_code", nullable = false )
+    private Classe classe;
+
 }
