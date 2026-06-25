@@ -17,12 +17,12 @@ public class Maitre {
     @Column(length = 200, unique = true)
     private final String matricule;
 
-    @Column(length = 100, name = "nom_complet")
+    @Column(length = 200, name = "nom_complet")
     private String nomComplet;
 
     @Column(length = 9, name = "telephone")
     private String telephone;
 
-    @OneToMany(mappedBy = "maitre", fetch = FetchType.LAZY)
-    private List<Classe> classes;
+    //@OneToMany(mappedBy = "maitre", fetch = FetchType.LAZY)
+    //private List<Classe> classes;
 }
