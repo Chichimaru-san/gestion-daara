@@ -21,20 +21,19 @@ public class Talibe {
     @Column(length = 200,unique = true)
     private String matricule;
 
-    @Column(length = 200, name = "nom")
-    private String nom;
-
-    @Column(length = 200, name = "prenom")
+    @Column(length = 200, nullable = false)
     private String prenom;
 
+    @Column(length = 200, nullable = false)
+    private String nom;
 
-    @Column(name = "date_naissance")
+    @Column(name = "date_naissance", nullable = false)
     private LocalDate dateNaissance;
 
-    @Column(length = 200, name = "nom_tuteur")
+    @Column(length = 200, name = "nom_tuteur",nullable = false)
     private String nomTuteur;
 
-    @Column(length = 9,name = "telephone_tuteur")
+    @Column(length = 9,name = "telephone_tuteur",nullable = false)
     private String telephoneTuteur;
 
 

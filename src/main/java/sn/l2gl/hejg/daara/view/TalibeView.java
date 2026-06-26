@@ -1,7 +1,12 @@
 package sn.l2gl.hejg.daara.view;
 
+import com.github.lgooddatepicker.components.DatePicker;
 import lombok.Getter;
+import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.model.models.Talibe;
+import sn.l2gl.hejg.daara.view.ui.components.CustomButton;
+
+import java.time.LocalDate;
 import java.util.List;
 
 import javax.swing.*;
@@ -14,7 +19,7 @@ public class TalibeView extends JPanel {
 
     // Table modele lecture seule
     private final DefaultTableModel modele = new DefaultTableModel(new String[]{
-            "Matricule", "Prenom", "Nom","Date Naissance", "Tuteur", "Telephone Tuteur"
+            "Matricule", "Prenom", "Nom","Date Naissance","Classe", "Tuteur", "Telephone Tuteur"
     }, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -25,26 +30,48 @@ public class TalibeView extends JPanel {
 
     // Recherche - Composants
     private final JTextField champRechercheNom = new JTextField(20);
-    private final JButton boutonChercher = new JButton("Rechercher");
-    private final JButton boutonTout = new JButton("Tout afficher");
+    private final CustomButton boutonChercher = new CustomButton("Rechercher");
+    private final CustomButton boutonTout = new CustomButton("Tout afficher");
 
     // Formulaire - field
     private final JTextField champMatricule = new JTextField(10);
     private final JTextField champPrenom = new JTextField(20);
     private final JTextField champNom = new JTextField(20);
-    private final JTextField champDateNaissance = new JTextField(20);
     private final JTextField champTuteur = new JTextField(20);
     private final JTextField champTelephoneTuteur = new JTextField(20);
 
     // Formulaire - button
-    private final JButton boutonNouveau = new JButton("Nouveau");
-    private final JButton boutonEnregistrer = new JButton("Enregistrer"); // when edit
-    private final JButton boutonSupprimer = new JButton("Supprimer");
-    private final JButton boutonExporter = new JButton("Exporter"); // csv
+    private final CustomButton boutonNouveau = new CustomButton("Nouveau");
+    private final CustomButton boutonEnregistrer = new CustomButton("Enregistrer"); // when edit
+    private final CustomButton boutonSupprimer = new CustomButton("Supprimer");
+    private final CustomButton boutonExporter = new CustomButton("Exporter"); // csv
+
+    // Formulaire - comboBox
+    private final JComboBox<Classe> comboClasse = new JComboBox<>();
+
+    // Formulaire - Datepicker
+    private final DatePicker champDateNaissance = new DatePicker();
+
+    /**
+     * permet de d'afficher les classes dans le combo box
+     * @param classes
+     */
+    public void chargerClasse(List<Classe> classes){
+        // reinitialiser l'affichage
+        comboClasse.removeAllItems();
+        // affichages des classes
+        for (Classe c : classes){
+            comboClasse.addItem(c);
+        }
+    }
 
     //
     public TalibeView() {
+        //formattage de la date
+        champDateNaissance.getSettings()
+                .setFormatForDatesCommonEra("dd/MM/yyyy");
         setLayout(new BorderLayout(10, 10));
+        //assemblage
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         add(construireRecherche(), BorderLayout.NORTH); // recherche en haut
         add(new JScrollPane(table), BorderLayout.CENTER); // table au centre
@@ -64,7 +91,7 @@ public class TalibeView extends JPanel {
 
     // Formulaire - Creation
     private JPanel construireFormulaire() {
-        JPanel saisie = new JPanel(new GridLayout(6, 2, 10, 8));
+        JPanel saisie = new JPanel(new GridLayout(7, 2, 10, 8));
         saisie.setBorder(BorderFactory.createTitledBorder("Talibe"));
         saisie.add(new JLabel("Matricule :"));
         saisie.add(champMatricule);
@@ -74,6 +101,8 @@ public class TalibeView extends JPanel {
         saisie.add(champNom);
         saisie.add(new JLabel("Date Naissance :"));
         saisie.add(champDateNaissance);
+        saisie.add(new JLabel("Classe :"));
+        saisie.add(comboClasse);
         saisie.add(new JLabel("Nom Tuteur :"));
         saisie.add(champTuteur);
         saisie.add(new JLabel("Telephone Tuteur :"));
@@ -104,8 +133,9 @@ public class TalibeView extends JPanel {
                     t.getPrenom(),
                     t.getNom(),
                     t.getDateNaissance(),
+                    t.getClasse(),
                     t.getNomTuteur(),
-                    t.getTelephoneTuteur()
+                    t.getTelephoneTuteur(),
             });
         }
     }
@@ -118,7 +148,8 @@ public class TalibeView extends JPanel {
         champMatricule.setEditable(false); // empeche le matricule d'etre modifie (primary key)
         champPrenom.setText(t.getPrenom());
         champNom.setText(t.getNom());
-        champDateNaissance.setText(String.valueOf(t.getDateNaissance()));
+        champDateNaissance.setDate(t.getDateNaissance());
+        comboClasse.setSelectedItem(t.getClasse());
         champTuteur.setText(t.getNomTuteur());
         champTelephoneTuteur.setText(t.getTelephoneTuteur());
     }
@@ -131,7 +162,8 @@ public class TalibeView extends JPanel {
         champMatricule.setEditable(true);
         champPrenom.setText("");
         champNom.setText("");
-        champDateNaissance.setText("");
+        champDateNaissance.clear();
+        comboClasse.setSelectedIndex(-1);
         champTuteur.setText("");
         champTelephoneTuteur.setText("");
         table.clearSelection();
