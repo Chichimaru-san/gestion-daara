@@ -2,18 +2,20 @@ package sn.l2gl.hejg.daara.controller;
 
 
 import com.github.lgooddatepicker.components.DatePicker;
+import sn.l2gl.hejg.daara.exception.TalibeIntrouvableException;
 import sn.l2gl.hejg.daara.model.dao.TalibeDao;
 import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.model.models.Talibe;
+import sn.l2gl.hejg.daara.util.CsvExporter;
 import sn.l2gl.hejg.daara.view.TalibeView;
 
 import javax.swing.*;
+import java.io.File;
 import java.time.LocalDate;
 import java.time.Period;
-import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
-import static java.util.regex.Pattern.matches;
 
 public class TalibeController {
     private final TalibeDao dao = new TalibeDao();
@@ -25,8 +27,15 @@ public class TalibeController {
     // constructeur
     public TalibeController(TalibeView view) {
         this.view = view;
+        view.chargerClasse(classeDao.listerTous());
 
         // connexion entre dao et view via controller
+        brancherEvenement();
+
+        rafraichir();
+    }
+
+    public void brancherEvenement() {
         view.getBoutonChercher().addActionListener(e -> rechercher());
         view.getBoutonTout().addActionListener(e -> {
             view.getChampRechercheNom().setText("");
@@ -34,20 +43,23 @@ public class TalibeController {
         });
         view.getBoutonNouveau().addActionListener(e -> reinitialiser());
         view.getBoutonEnregistrer().addActionListener(e -> enregistrer());
-//        view.getBoutonSupprimer().addActionListener(e -> supprimer());
+        view.getBoutonSupprimer().addActionListener(e -> supprimer());
+        view.getBoutonExporter().addActionListener(e -> exporter());
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) remplirDepuisSelection();
         });
-
-        rafraichir();
     }
 
-    /** Recharge la table depuis la db. */
+    /**
+     * Recharge la table depuis la db.
+     */
     public void rafraichir() {
         view.afficher(dao.listerTous());
     }
 
-    /** Receive user input and depending on wether it's blank or not, it'll display all or result of the search */
+    /**
+     * Receive user input and depending on wether it's blank or not, it'll display all or result of the search
+     */
     private void rechercher() {
 
         String input = view.getChampRechercheNom().getText().trim();
@@ -83,7 +95,7 @@ public class TalibeController {
 
         // Verifie la validite des inputs
 
-        if (validerFormulaire() != null){
+        if (validerFormulaire() != null) {
             JOptionPane.showMessageDialog(view, validerFormulaire(),
                     "Validation", JOptionPane.WARNING_MESSAGE);
             return;
@@ -96,7 +108,7 @@ public class TalibeController {
                         "Validation", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            dao.inserer(new Talibe(matricule, prenom, nom, dateNaissance,nomTuteur,telephoneTuteur,classe)); //TODO: replace now by the form date
+            dao.inserer(new Talibe(matricule, prenom, nom, dateNaissance, nomTuteur, telephoneTuteur, classe)); //TODO: replace now by the form date
         } else {
             enCours.setPrenom(prenom);
             enCours.setNom(nom);
@@ -144,11 +156,11 @@ public class TalibeController {
             return "La date de naissance est obligatoire.";
         }
 
-        if (view.getChampDateNaissance().getDate().isAfter(LocalDate.now())){
+        if (view.getChampDateNaissance().getDate().isAfter(LocalDate.now())) {
             return "La date de naissance ne peut pas être dans le futur";
         }
 
-        if (Period.between(view.getChampDateNaissance().getDate(), LocalDate.now()).getYears() < 2){
+        if (Period.between(view.getChampDateNaissance().getDate(), LocalDate.now()).getYears() < 2) {
             return "L'âge minimum requis est de 2 ans";
         }
 
@@ -173,17 +185,123 @@ public class TalibeController {
 
             return "Le numero du tuteur est obligatoire.";
 
-        } else if (view.getChampTelephoneTuteur().getText()
-                .trim().matches("\\d{9}")){
-            return "Le numero de telephone du tuteur doit contenir exactement 9 chiffres";
         }
 
-
+        if (view.getChampTelephoneTuteur().getText()
+                .trim().matches("\\d{9}")) {
+            return "Le numero de telephone du tuteur doit contenir exactement 9 chiffres";
+        }
 
         return null;
     }
 
-    //TODO: Ajouter methode supprimer
+    private void supprimer() {
+        String matricule = view.getMatriculeSelectionne();
+        if (matricule == null) {
+            JOptionPane.showMessageDialog(view, "Sélectionnez un talibe à supprimer.",
+                    "Information", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(view,
+                "Supprimer le talibe « " + matricule + " » ?",
+                "Confirmation", JOptionPane.YES_NO_OPTION);
+        if (confirmation != JOptionPane.YES_OPTION) return;
+
+        try {
+            dao.supprimer(matricule);
+            reinitialiser();
+            rafraichir();
+        } catch (TalibeIntrouvableException ex) {
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    ex.getMessage(),
+                    "Talibe introuvable",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Erreur lors de la suppression.",
+                    "Erreur",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            ex.printStackTrace();
+        }
+
+
+    }
+
+    // exporter csv
+    //TODO: comment that part   
+    private void exporter() {
+
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Exporter talibes");
+
+        int choix = chooser.showSaveDialog(view);
+
+        if (choix != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File fichier = chooser.getSelectedFile();
+
+        try {
+
+            List<Talibe> talibes = dao.listerTous();
+
+            String[] entetes = {
+                    "Matricule",
+                    "Prenom",
+                    "Nom",
+                    "DateNaissance",
+                    "Classe",
+                    "NomTuteur",
+                    "TelephoneTuteur"
+            };
+
+            List<String[]> lignes = new ArrayList<>();
+
+            for (Talibe t : talibes) {
+
+                lignes.add(new String[]{
+                        t.getMatricule(),
+                        t.getPrenom(),
+                        t.getNom(),
+                        String.valueOf(t.getDateNaissance()),
+                        t.getClasse().getLibelle(),
+                        t.getNomTuteur(),
+                        t.getTelephoneTuteur()
+                });
+            }
+
+            CsvExporter.exporter(
+                    fichier,
+                    entetes,
+                    lignes
+            );
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Export terminé avec succès."
+            );
+
+        } catch (Exception ex) {
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    ex.getMessage(),
+                    "Erreur",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
 
     private void reinitialiser() {
         enCours = null;

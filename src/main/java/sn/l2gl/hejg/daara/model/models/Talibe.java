@@ -1,4 +1,5 @@
 package sn.l2gl.hejg.daara.model.models;
+
 import lombok.*;
 import sn.l2gl.hejg.daara.model.models.Classe;
 
@@ -18,7 +19,7 @@ import java.util.ArrayList;
 public class Talibe {
 
     @Id
-    @Column(length = 200,unique = true)
+    @Column(length = 200, unique = true)
     private String matricule;
 
     @Column(length = 200, nullable = false)
@@ -30,15 +31,23 @@ public class Talibe {
     @Column(name = "date_naissance", nullable = false)
     private LocalDate dateNaissance;
 
-    @Column(length = 200, name = "nom_tuteur",nullable = false)
+    @Column(length = 200, name = "nom_tuteur", nullable = false)
     private String nomTuteur;
 
-    @Column(length = 9,name = "telephone_tuteur",nullable = false)
+    @Column(length = 9, name = "telephone_tuteur", nullable = false)
     private String telephoneTuteur;
 
 
-    @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(name = "classe_code", nullable = false )
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "classe_code", nullable = false)
     private Classe classe;
+
+//    @OneToMany(
+//            mappedBy = "talibe",
+//            cascade = CascadeType.ALL,
+//            orphanRemoval = true
+//    )
+//    private List<Progression> progressions;
+
 
 }

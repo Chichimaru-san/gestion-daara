@@ -6,7 +6,6 @@ import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.model.models.Talibe;
 import sn.l2gl.hejg.daara.view.ui.components.CustomButton;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import javax.swing.*;
@@ -14,7 +13,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 @Getter
-//to do: add class en jCombo (select)
 public class TalibeView extends JPanel {
 
     // Table modele lecture seule
