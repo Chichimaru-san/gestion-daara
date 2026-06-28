@@ -23,6 +23,8 @@ public class Maitre {
     @Column(length = 9, name = "telephone")
     private String telephone;
 
-    //@OneToMany(mappedBy = "maitre", fetch = FetchType.LAZY)
-    //private List<Classe> classes;
+    @OneToMany(mappedBy = "maitre", fetch = FetchType.LAZY)
+    private List<Classe> classes;
+
+
 }

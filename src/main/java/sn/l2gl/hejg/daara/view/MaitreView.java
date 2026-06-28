@@ -1,85 +1,130 @@
 package sn.l2gl.hejg.daara.view;
- import sn.l2gl.hejg.daara.model.models.Maitre;
+
+import sn.l2gl.hejg.daara.model.models.Maitre;
+
+import lombok.Getter;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
+import java.util.Optional;
+
+@Getter
+public class MaitreView extends JPanel {
+
+    /* ── Modèle de table (colonnes : matricule, NomComplet, Téléphone) ── */
+    private final DefaultTableModel modele = new DefaultTableModel(
+            new String[]{"Matricule", "Nom Complet", "Téléphone"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    /* ── Composants de la table ── */
+    private final JTable table = new JTable(modele);
+
+    /* ── Champs du formulaire ── */
+    private final JTextField champMatricule  = new JTextField(20);
+    private final JTextField champNomComplet = new JTextField(20);
+    private final JTextField champTelephone  = new JTextField(9);
+
+    /* ── Boutons ── */
+    private final JButton boutonChercher  = new JButton("Rechercher");
+    private final JButton boutonModifier  = new JButton("Modifier");
+    private final JButton boutonAjouter   = new JButton("Ajouter");
+    private final JButton boutonSupprimer = new JButton("Supprimer");
+    private final JButton boutonExporter  = new JButton("Exporter CSV");
+
+    /* ── Barre de recherche ── */
+    private final JTextField champRecherche  = new JTextField(20);
 
 
- import lombok.Getter;
- import javax.swing.*;
- import javax.swing.table.DefaultTableModel;
- import java.awt.*;
- import java.util.List;
-
- @Getter
-public class MaitreView extends JPanel{
-     private final DefaultTableModel modele = new DefaultTableModel(new String []{"matricule","NomComplet"},0 ){
-      @Override
-         public boolean isCellEditable (int row ,int colum){
-           return false;
-      }
-     };
-     //les champs,les buttons ,formulaire
-     private final JTable table = new JTable(modele);
-
-     private final JTextField champMatricule = new JTextField(200);
-     private final JTextField champNomComplet = new JTextField(200);
-     private final JTextField champTelephone = new JTextField(9);
-
-     private final JButton boutonChercher = new JButton("Rechercher");
-     private final JButton boutonModifier = new JButton("Modifier");
-     private final JButton boutonAjouter = new JButton("Ajouter");
-     private final JButton boutonSupprimer = new JButton("Supprimer");
-     private final JButton boutonExporter = new JButton("Exporter CSV");
-
-     public MaitreView (){
-         setLayout(new BorderLayout(10,10));
-         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-          add(new JScrollPane(table),BorderLayout.NORTH);
-         add(creerFormulaire(), BorderLayout.SOUTH);
+    public MaitreView() {
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
 
-     }
-
-     private JPanel creerFormulaire() {
-         JPanel saisie = new JPanel(new GridLayout(2, 2, 10, 8));
-         saisie.setBorder(BorderFactory.createTitledBorder("Catégorie"));
-         saisie.add(new JLabel("Matricule :"));
-         saisie.add(champMatricule);
-         saisie.add(new JLabel("NomComplet :"));
-         saisie.add(champNomComplet);
-         saisie.add(new JLabel("Telephone :"));
-         saisie.add(champTelephone);
+        add(creerPanneauTable(), BorderLayout.CENTER);
 
 
-         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+        add(creerFormulaire(), BorderLayout.SOUTH);
+    }
 
-         actions.add(boutonExporter);
-         actions.add(boutonSupprimer);
 
-         JPanel bas = new JPanel(new BorderLayout());
-         bas.add(saisie, BorderLayout.CENTER);
-         bas.add(actions, BorderLayout.SOUTH);
-         return bas;
-     }
+    private JPanel creerPanneauTable() {
+        JPanel panneauRecherche = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+        panneauRecherche.add(new JLabel("Recherche :"));
+        panneauRecherche.add(champRecherche);
+        panneauRecherche.add(boutonChercher);
 
-     public void afficher(List<Maitre> maitre) {
-         modele.setRowCount(0);
-         for (Maitre m : maitre) {
-             modele.addRow(new Object[]{m.getMatricule(), m.getNomComplet(),m.getTelephone()});
-         }
-     }
-     public void remplir(Maitre m) {
-         champTelephone.setText(m.getMatricule());
-         champMatricule.setEditable(false); // le code est la clé primaire : non modifiable
-         champNomComplet.setText(m.getNomComplet());
-     }
-     public void reinitialiser() {
-         champTelephone.setText("");
-         champMatricule.setEditable(true);
-         champNomComplet.setText("");
-         table.clearSelection();
-          champMatricule.requestFocusInWindow();
-     }
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setRowHeight(22);
+        table.getTableHeader().setReorderingAllowed(false);
+
+        JPanel panneau = new JPanel(new BorderLayout(5, 5));
+        panneau.add(panneauRecherche, BorderLayout.NORTH);
+        panneau.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panneau;
+    }
+
+    /* ── Formulaire de saisie ── */
+    private JPanel creerFormulaire() {
+
+        JPanel saisie = new JPanel(new GridLayout(3, 2, 10, 8));
+        saisie.setBorder(BorderFactory.createTitledBorder("Détail Maître"));
+
+        saisie.add(new JLabel("Matricule :"));
+        saisie.add(champMatricule);
+
+        saisie.add(new JLabel("Nom Complet :"));
+        saisie.add(champNomComplet);
+
+        saisie.add(new JLabel("Téléphone :"));
+        saisie.add(champTelephone);
+
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+        actions.add(boutonAjouter);
+        actions.add(boutonModifier);
+        actions.add(boutonSupprimer);
+        actions.add(boutonExporter);
+
+        JPanel bas = new JPanel(new BorderLayout(5, 5));
+        bas.add(saisie, BorderLayout.CENTER);
+        bas.add(actions, BorderLayout.SOUTH);
+        return bas;
+    }
 
 
 
- }
+    public void afficher(List<Maitre> maitres) {
+        modele.setRowCount(0);
+        for (Maitre m : maitres) {
+            modele.addRow(new Object[]{
+                    m.getMatricule(),
+                    m.getNomComplet(),
+                    m.getTelephone()
+            });
+        }
+    }
 
+     //Remplit les champs du formulaire à partir d'un Maître sélectionné.
+    public void remplir(@org.jetbrains.annotations.UnknownNullability Optional<Maitre> m) {
+        champMatricule.setText(m.getMatricule());
+        champMatricule.setEditable(false); // clé primaire non modifiable
+        champNomComplet.setText(m.getNomComplet());
+        champTelephone.setText(m.getTelephone());
+    }
+
+
+    public void reinitialiser() {
+        champMatricule.setText("");
+        champMatricule.setEditable(true);
+        champNomComplet.setText("");
+        champTelephone.setText("");
+        champRecherche.setText("");
+        table.clearSelection();
+        champMatricule.requestFocusInWindow();
+    }
+}
