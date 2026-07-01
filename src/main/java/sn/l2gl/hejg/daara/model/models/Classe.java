@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import sn.l2gl.hejg.daara.enums.Niveau;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -19,10 +18,10 @@ import java.util.List;
 public class Classe {
 
     @Id
-    @Column(name = "code",length = 200)
-    private Long code;
+    @Column(length = 200, unique = true, nullable = false)
+    private String code;
 
-    @Column(name = "libelle",length = 200)
+    @Column(length = 200, nullable = false)
     private String libelle;
 
     @Enumerated(EnumType.STRING)
@@ -33,12 +32,23 @@ public class Classe {
     @ManyToOne(fetch = FetchType.LAZY,optional = false)
     @JoinColumn(name = "maitre_matricule", nullable = false, foreignKey = @ForeignKey(name = "fk_maitre_classe"))
     private Maitre maitre;
-    @Override
-    public String toString() {
-        return "Classe{" +
-                "code=" + code +
-                ", libelle='" + libelle + '\'' +
-                ", niveau=" + niveau +
-                '}';
+
+    @OneToMany(mappedBy = "classe", fetch = FetchType.LAZY)
+    private List<Talibe> talibe;
+
+    public Classe(String code, String libelle, Niveau niveau) {
+        this.code =  code;
+        this.libelle = libelle;
+        this.niveau = niveau;
     }
+
+
+//    @Override
+
+//    public String toString() {
+//        return "Classe{" +
+//                "code=" + code +
+//                ", libelle='" + libelle + '\'' +
+//                '}';
+//    }
 }

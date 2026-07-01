@@ -23,6 +23,6 @@
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- Classes annotées à enregistrer -->
-
+        
     </session-factory>
 </hibernate-configuration>

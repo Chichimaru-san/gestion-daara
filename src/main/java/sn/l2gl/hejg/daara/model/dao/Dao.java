@@ -1,7 +1,5 @@
 package sn.l2gl.hejg.daara.model.dao;
 
-import sn.l2gl.hejg.daara.model.models.Classe;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -19,8 +17,10 @@ public interface Dao<T, ID> {
 
     /** Met à jour une entité existante. */
     Optional<T>  modifier(T entity);
-    
-    /** Supprime l'entité identifiée par id. Retourne true si la suppression a eu lieu. */
-    boolean supprimer(ID id);
+
+    /**
+     * Supprime l'entité identifiée par id. Retourne true si la suppression a eu lieu.
+     */
+    Optional<Boolean> supprimer(ID id);
 
 }
