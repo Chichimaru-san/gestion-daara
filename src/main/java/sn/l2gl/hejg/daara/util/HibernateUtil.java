@@ -1,5 +1,6 @@
 package sn.l2gl.hejg.daara.util;
 
+
 import lombok.Getter;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
