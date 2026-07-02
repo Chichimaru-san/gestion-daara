@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "talibes")
@@ -14,8 +15,8 @@ import java.util.ArrayList;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
-@EqualsAndHashCode
+@ToString(exclude = {"classe","progressions"})
+@EqualsAndHashCode(of = "matricule")
 public class Talibe {
 
     @Id
@@ -42,12 +43,12 @@ public class Talibe {
     @JoinColumn(name = "classe_code", nullable = false)
     private Classe classe;
 
-//    @OneToMany(
-//            mappedBy = "talibe",
-//            cascade = CascadeType.ALL,
-//            orphanRemoval = true
-//    )
-//    private List<Progression> progressions;
+    @OneToMany(
+            mappedBy = "talibe",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Progression> progressions = new ArrayList<>();
 
 
 }

@@ -27,7 +27,7 @@ public class TalibeController {
     // constructeur
     public TalibeController(TalibeView view) {
         this.view = view;
-        view.chargerClasse(classeDao.listerTous());
+        //view.chargerClasse(classeDao.listerTous());
 
         // connexion entre dao et view via controller
         brancherEvenement();
@@ -108,7 +108,7 @@ public class TalibeController {
                         "Validation", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            dao.inserer(new Talibe(matricule, prenom, nom, dateNaissance, nomTuteur, telephoneTuteur, classe)); //TODO: replace now by the form date
+            dao.inserer(new Talibe(matricule, prenom, nom, dateNaissance, nomTuteur, telephoneTuteur, classe, new ArrayList<>()));
         } else {
             enCours.setPrenom(prenom);
             enCours.setNom(nom);
@@ -237,7 +237,7 @@ public class TalibeController {
     }
 
     // exporter csv
-    //TODO: comment that part   
+    //TODO: comment that part
     private void exporter() {
 
 

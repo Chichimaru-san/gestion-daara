@@ -8,8 +8,8 @@ import java.awt.*;
 public class CustomButton extends JButton {
     public CustomButton(String title){
         super(title);
-        setBackground(CustomColors.PRIMARY_COLOR);
+//        setBackground(CustomColors.BUTTON);
         setFont(new Font("Segoe UI",Font.PLAIN,14));
-        setForeground(CustomColors.TEXT_COLOR);
+//        setForeground(CustomColors.TEXT);
     }
 }

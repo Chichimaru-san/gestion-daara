@@ -15,6 +15,7 @@ public class AppHibernate {
     private final TalibeController categorieController = new TalibeController(talibeView);
     
     public AppHibernate() {
+
         JFrame frame = new JFrame("Daara");
         frame.setSize(900, 600);
         frame.setLocationRelativeTo(null);

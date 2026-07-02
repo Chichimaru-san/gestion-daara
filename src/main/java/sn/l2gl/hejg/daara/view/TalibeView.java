@@ -4,11 +4,15 @@ import com.github.lgooddatepicker.components.DatePicker;
 import lombok.Getter;
 import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.model.models.Talibe;
+import sn.l2gl.hejg.daara.view.ui.UiThemeManager;
+import sn.l2gl.hejg.daara.view.ui.components.CustomBorder;
 import sn.l2gl.hejg.daara.view.ui.components.CustomButton;
+import sn.l2gl.hejg.daara.view.ui.theme.CustomColors;
 
 import java.util.List;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
@@ -28,8 +32,8 @@ public class TalibeView extends JPanel {
 
     // Recherche - Composants
     private final JTextField champRechercheNom = new JTextField(20);
-    private final CustomButton boutonChercher = new CustomButton("Rechercher");
-    private final CustomButton boutonTout = new CustomButton("Tout afficher");
+    private final JButton boutonChercher = new JButton("Rechercher");
+    private final JButton boutonTout = new JButton("Tout afficher");
 
     // Formulaire - field
     private final JTextField champMatricule = new JTextField(10);
@@ -39,10 +43,10 @@ public class TalibeView extends JPanel {
     private final JTextField champTelephoneTuteur = new JTextField(20);
 
     // Formulaire - button
-    private final CustomButton boutonNouveau = new CustomButton("Nouveau");
-    private final CustomButton boutonEnregistrer = new CustomButton("Enregistrer"); // when edit
-    private final CustomButton boutonSupprimer = new CustomButton("Supprimer");
-    private final CustomButton boutonExporter = new CustomButton("Exporter"); // csv
+    private final JButton boutonNouveau = new JButton("Nouveau");
+    private final JButton boutonEnregistrer = new JButton("Enregistrer"); // when edit
+    private final JButton boutonSupprimer = new JButton("Supprimer");
+    private final JButton boutonExporter = new JButton("Exporter"); // csv
 
     // Formulaire - comboBox
     private final JComboBox<Classe> comboClasse = new JComboBox<>();
@@ -52,7 +56,6 @@ public class TalibeView extends JPanel {
 
     /**
      * permet de d'afficher les classes dans le combo box
-     * @param classes
      */
     public void chargerClasse(List<Classe> classes){
         // reinitialiser l'affichage
@@ -65,6 +68,8 @@ public class TalibeView extends JPanel {
 
     //
     public TalibeView() {
+        // style panel principal
+        UiThemeManager.appliquerPanelPrincipal(this);
         //formattage de la date
         champDateNaissance.getSettings()
                 .setFormatForDatesCommonEra("dd/MM/yyyy");
@@ -79,11 +84,19 @@ public class TalibeView extends JPanel {
     // Search bar - Creation
     private JPanel construireRecherche() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Recherche par nom"));
+        panel.setBorder(new CustomBorder("Recherche par nom"));
         panel.add(new JLabel("Nom :"));
         panel.add(champRechercheNom);
         panel.add(boutonChercher);
         panel.add(boutonTout);
+
+
+        // style search bar
+        UiThemeManager.appliquerPanelSecondaire(panel);
+        UiThemeManager.appliquerBouton(boutonChercher);
+        UiThemeManager.appliquerChampTexte(champRechercheNom);
+        UiThemeManager.appliquerBouton(boutonTout);
+
         return panel;
     }
 
@@ -117,6 +130,24 @@ public class TalibeView extends JPanel {
         JPanel bas = new JPanel(new BorderLayout());
         bas.add(saisie, BorderLayout.CENTER);
         bas.add(actions, BorderLayout.SOUTH);
+
+        //style
+        UiThemeManager.appliquerBouton(boutonNouveau);
+        UiThemeManager.appliquerBouton(boutonEnregistrer);
+        UiThemeManager.appliquerBouton(boutonSupprimer);
+        UiThemeManager.appliquerBouton(boutonExporter);
+
+        UiThemeManager.appliquerPanelSecondaire(saisie);
+        UiThemeManager.appliquerPanelSecondaire(actions);
+
+        UiThemeManager.appliquerChampTexte(champMatricule);
+        UiThemeManager.appliquerChampTexte(champNom);
+        UiThemeManager.appliquerChampTexte(champPrenom);
+        UiThemeManager.appliquerChampTexte(champTuteur);
+        UiThemeManager.appliquerChampTexte(champTelephoneTuteur);
+
+        UiThemeManager.appliquerDatePicker(champDateNaissance);
+        UiThemeManager.appliquerComboBox(comboClasse);
         return bas;
     }
 
