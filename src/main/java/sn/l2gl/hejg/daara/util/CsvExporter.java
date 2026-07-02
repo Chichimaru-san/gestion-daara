@@ -26,7 +26,7 @@ public class CsvExporter {
                 String[] echappees = new String[ligne.length];
                 for (int i = 0; i < ligne.length; i++) {
                     String val = ligne[i] == null ? "" : ligne[i];
-                    echappees[i] = val.contains(",") ? "\"" + val + "\"" : val;
+                    echappees[i] = val.contains(",") ? "\"" + val + "\"" : val; 
                 }
                 w.write(String.join(",", echappees));
                 w.newLine();
