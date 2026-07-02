@@ -23,6 +23,8 @@
         <property name="hibernate.hbm2ddl.auto">update</property>
 
         <!-- Classes annotées à enregistrer -->
-
+        <mapping class="sn.l2gl.hejg.daara.model.models.Talibe"/>
+        <mapping class="sn.l2gl.hejg.daara.model.models.Classe"/>
+        <mapping class="sn.l2gl.hejg.daara.model.models.Progression"/>
     </session-factory>
 </hibernate-configuration>

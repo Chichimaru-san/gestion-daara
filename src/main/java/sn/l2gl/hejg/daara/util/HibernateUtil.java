@@ -1,4 +1,5 @@
-package sn.l2gl.hejg.daara.hibernate.util;
+package sn.l2gl.hejg.daara.util;
+
 
 import lombok.Getter;
 import org.hibernate.SessionFactory;
