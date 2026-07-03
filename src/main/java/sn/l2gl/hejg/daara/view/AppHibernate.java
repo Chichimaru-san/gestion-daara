@@ -10,6 +10,7 @@ public class AppHibernate {
 
     // View (affichées une à la fois comme page centrale)
     private final TalibeView talibeView = new TalibeView();
+    private final ClasseView classeView = new ClasseView();
 
     // Controller (branchent les écouteurs sur les vues, agissent sur les DAO)
     private final TalibeController categorieController = new TalibeController(talibeView);

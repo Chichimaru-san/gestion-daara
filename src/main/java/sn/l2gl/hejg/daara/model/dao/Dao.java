@@ -22,6 +22,6 @@ public interface Dao<T, ID> {
     /**
      * Supprime l'entité identifiée par id. Retourne true si la suppression a eu lieu.
      */
-    Optional<Boolean> supprimer(ID id);
+    boolean supprimer(ID id);
 
 }

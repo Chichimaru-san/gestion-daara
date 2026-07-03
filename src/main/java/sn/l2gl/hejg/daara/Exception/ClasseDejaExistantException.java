@@ -1,4 +1,4 @@
-package sn.l2gl.hejg.daara.Exception;
+package sn.l2gl.hejg.daara.exception;
 
 public class ClasseDejaExistantException extends DaaraException {
     public ClasseDejaExistantException(String code) {

@@ -26,5 +26,6 @@
         <mapping class="sn.l2gl.hejg.daara.model.models.Talibe"/>
         <mapping class="sn.l2gl.hejg.daara.model.models.Classe"/>
         <mapping class="sn.l2gl.hejg.daara.model.models.Progression"/>
+        <mapping class="sn.l2gl.hejg.daara.model.models.Maitre"/>
     </session-factory>
 </hibernate-configuration>

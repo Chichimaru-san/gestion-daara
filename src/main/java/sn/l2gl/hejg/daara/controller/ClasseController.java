@@ -1,7 +1,7 @@
 package sn.l2gl.hejg.daara.controller;
 
 
-import sn.l2gl.hejg.daara.Exception.SuppressionImpossibleException;
+import sn.l2gl.hejg.daara.exception.SuppressionImpossibleException;
 import sn.l2gl.hejg.daara.enums.Niveau;
 import sn.l2gl.hejg.daara.model.dao.ClasseDao;
 import sn.l2gl.hejg.daara.model.models.Classe;
