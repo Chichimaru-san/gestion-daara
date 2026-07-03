@@ -6,7 +6,7 @@ public class TalibeDejaExistantException extends DaaraException {
     }
 
     // msg + cause
-    public TalibeDejaExistantException(String matricule, Throwable cause) {
-        super("Talibe  [" + matricule + "] existant", cause);
-    }
+//    public TalibeDejaExistantException(String matricule, Throwable cause) {
+//        super("Talibe  [" + matricule + "] existant", cause);
+//    }
 }
