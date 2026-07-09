@@ -29,9 +29,9 @@ public class Classe {
     private Niveau niveau;
 
 
-    @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(name = "maitre_matricule", nullable = false, foreignKey = @ForeignKey(name = "fk_maitre_classe"))
-    private Maitre maitre;
+//    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+//    @JoinColumn(name = "maitre_matricule", nullable = false, foreignKey = @ForeignKey(name = "fk_maitre_classe"))
+//    private Maitre maitre;
 
     @OneToMany(mappedBy = "classe", fetch = FetchType.LAZY)
     private List<Talibe> talibe;
