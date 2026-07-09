@@ -20,8 +20,8 @@ public class ProgressionView extends JPanel {
     private JTextField txtDateEvaluation;
     private JTextField txtAppreciation;
 
-    // ── Recherche par ID ──
-    private JTextField txtRechercheId;
+    // ── Recherche par Talibe ──
+    private JComboBox<Talibe> comboRechercheTalibe;
     private JButton btnRechercher;
 
     // ── Boutons ──
@@ -58,8 +58,10 @@ public class ProgressionView extends JPanel {
     // ── Charger les talibes dans le comboBox ──
     public void chargerTalibes(List<Talibe> talibes) {
         comboTalibe.removeAllItems();
+        comboRechercheTalibe.removeAllItems();
         for (Talibe t : talibes) {
             comboTalibe.addItem(t);
+            comboRechercheTalibe.addItem(t);
         }
     }
 
@@ -168,27 +170,28 @@ public class ProgressionView extends JPanel {
     }
 
     // ──────────────────────────────────────────
-    //  RECHERCHE PAR ID (en bas)
+    //  RECHERCHE PAR TALIBE (en bas)
     // ──────────────────────────────────────────
     private JPanel creerPanneauRecherche() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Recherche par ID"));
+        panel.setBorder(BorderFactory.createTitledBorder("Recherche par talibe"));
 
-        txtRechercheId = new JTextField(10);
-        btnRechercher  = new JButton("Rechercher");
+        comboRechercheTalibe = new JComboBox<>();
+        btnRechercher        = new JButton("Rechercher");
 
-        panel.add(new JLabel("ID :"));
-        panel.add(txtRechercheId);
+        panel.add(new JLabel("Talibe :"));
+        panel.add(comboRechercheTalibe);
         panel.add(btnRechercher);
 
         UiThemeManager.appliquerPanelSecondaire(panel);
         UiThemeManager.appliquerBouton(btnRechercher);
-        UiThemeManager.appliquerChampTexte(txtRechercheId);
+        UiThemeManager.appliquerComboBox(comboRechercheTalibe);
 
-        btnRechercher.addActionListener(e ->
-            controller.rechercherParId(txtRechercheId.getText().trim())
-                .ifPresent(p -> remplirFormulaire(p))
-        );
+        btnRechercher.addActionListener(e -> {
+            Talibe t = (Talibe) comboRechercheTalibe.getSelectedItem();
+            String matricule = t != null ? t.getMatricule() : "";
+            afficherResultats(controller.rechercherParTalibe(matricule));
+        });
 
         return panel;
     }
@@ -227,8 +230,12 @@ public class ProgressionView extends JPanel {
     }
 
     public void chargerTableau() {
+        afficherResultats(controller.listerTout());
+    }
+
+    private void afficherResultats(List<Progression> progressions) {
         tableModel.setRowCount(0);
-        for (Progression p : controller.listerTout()) {
+        for (Progression p : progressions) {
             tableModel.addRow(new Object[]{
                 p.getId(),
                 p.getTalibe() != null ? p.getTalibe().toString() : "",
@@ -260,12 +267,12 @@ public class ProgressionView extends JPanel {
 
     public void effacerFormulaire() {
         txtId.setText("");
-        txtRechercheId.setText("");
         txtSourate.setText("");
         txtNombreVersets.setText("");
         txtDateEvaluation.setText("");
         txtAppreciation.setText("");
         if (comboTalibe.getItemCount() > 0) comboTalibe.setSelectedIndex(0);
+        if (comboRechercheTalibe.getItemCount() > 0) comboRechercheTalibe.setSelectedIndex(0);
         table.clearSelection();
     }
 

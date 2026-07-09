@@ -15,7 +15,6 @@ import javax.swing.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.Optional;
 
 public class ProgressionController {
 	private final TalibeDao talibeDao = new TalibeDao();
@@ -106,24 +105,18 @@ public class ProgressionController {
     //  RECHERCHER
     // ──────────────────────────────────────────
 
-    public Optional<Progression> rechercherParId(String id) {
-        if (id == null || id.isBlank()) {
-            JOptionPane.showMessageDialog(vue, "Entrez un ID à rechercher.",
+    public List<Progression> rechercherParTalibe(String matricule) {
+        if (matricule == null || matricule.isBlank()) {
+            JOptionPane.showMessageDialog(vue, "Sélectionnez un talibé.",
                 "Attention", JOptionPane.WARNING_MESSAGE);
-            return Optional.empty();
+            return List.of();
         }
-        try {
-            Optional<Progression> result = dao.rechercherParId(Long.parseLong(id));
-            if (result.isEmpty()) {
-                JOptionPane.showMessageDialog(vue, "Aucune progression trouvée.",
-                    "Info", JOptionPane.INFORMATION_MESSAGE);
-            }
-            return result;
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(vue, "L'ID doit être un nombre entier.",
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-            return Optional.empty();
+        List<Progression> resultats = dao.listerParTalibe(matricule);
+        if (resultats.isEmpty()) {
+            JOptionPane.showMessageDialog(vue, "Aucune progression trouvée pour ce talibé.",
+                "Info", JOptionPane.INFORMATION_MESSAGE);
         }
+        return resultats;
     }
 
     // ──────────────────────────────────────────
@@ -160,7 +153,7 @@ public class ProgressionController {
         if (sourate.matches("^[0-9\\-+.,]+$")) {
             throw new ProgressionInvalideException("La sourate doit être un nom, pas un nombre (ex : Al-Baqara).");
         }
-
+        
         int versets;
         try {
             versets = Integer.parseInt(nombreVersets);
@@ -178,7 +171,12 @@ public class ProgressionController {
             throw new ProgressionInvalideException("Format de date invalide. Utilisez AAAA-MM-JJ.");
         }
 
-        return new Progression(id, talibe, sourate, versets, dateEval,
-            appreciation == null ? "" : appreciation);
+        if (appreciation == null || appreciation.isBlank()) {
+            throw new ProgressionInvalideException("L'appréciation est obligatoire.");
+        }
+        if (appreciation.matches("^[0-9\\-+.,]+$")) {
+            throw new ProgressionInvalideException("L'appréciation doit être un texte, pas un nombre (ex : Bien, Excellent).");
+        }
+        return new Progression(id, talibe, sourate, versets, dateEval, appreciation);
     }
 }

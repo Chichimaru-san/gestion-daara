@@ -72,7 +72,7 @@ public class Main {
             headerPanel.setPreferredSize(new Dimension(frame.getWidth(), 75));
             headerPanel.setBorder(new EmptyBorder(12, 20, 12, 20));
 
-            JLabel titre = new JLabel("GESTION D'UNE DAARA", SwingConstants.LEFT);
+            JLabel titre = new JLabel("DAARA HEJG", SwingConstants.LEFT);
             titre.setFont(new Font("Segoe UI", Font.BOLD, 22));
             titre.setForeground(BLANC);
 
@@ -209,7 +209,7 @@ public class Main {
         // ── Infos equipe ──
         JLabel equipeLabel = new JLabel(
             "<html><center><font color='#888888'>"
-            + "Projet L2 GL  |  Groupe : Gevy, Chichimaru, Eunice, Jean"
+            + "Projet L2 GL  |  Groupe : Eunice, Hashley, Jean, Gessy"
             + "</font></center></html>",
             SwingConstants.CENTER);
         equipeLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
