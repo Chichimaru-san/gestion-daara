@@ -1,47 +1,30 @@
 package sn.l2gl.hejg.daara.util;
 
-
-import lombok.Getter;
 import org.hibernate.SessionFactory;
-import org.hibernate.boot.Metadata;
-import org.hibernate.boot.MetadataSources;
-import org.hibernate.boot.registry.StandardServiceRegistry;
-import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.hibernate.cfg.Configuration;
 
-/**
- * Fournit l'unique SessionFactory de l'application (pattern singleton).
- * Construire une SessionFactory est coûteux : on ne le fait qu'une seule fois.
- */
 public class HibernateUtil {
 
-    private HibernateUtil() {
-        /* Classe utilitaire : ne pas instancier */
-    }
+    private static SessionFactory sessionFactory;
 
-    @Getter
-    private static final SessionFactory sessionFactory = build();
-
-    private static SessionFactory build() {
+    static {
         try {
-            // Chargement de la configuration (hibernate.cfg.xml)
-            StandardServiceRegistry registry =
-                    new StandardServiceRegistryBuilder()
-                            .configure("hibernate.cfg.xml")
-                            .build();
-
-            Metadata metadata = new MetadataSources(registry)
-                    .getMetadataBuilder()
-                    .build();
-
-            return metadata.getSessionFactoryBuilder().build();
-
+            sessionFactory = new Configuration()
+                    .configure("hibernate.cfg.xml")
+                    .buildSessionFactory();
         } catch (Exception e) {
-            throw new RuntimeException("Impossible d'initialiser Hibernate : " + e.getMessage(), e);
+            throw new ExceptionInInitializerError("Erreur init Hibernate : " + e.getMessage());
         }
     }
 
-    /** À appeler à la fermeture de l'application pour libérer les ressources. */
+    public static SessionFactory getSessionFactory() {
+        return sessionFactory;
+    }
+
     public static void shutdown() {
-        sessionFactory.close();
+        if (sessionFactory != null) {
+            sessionFactory.close();
+        }
+
     }
 }
