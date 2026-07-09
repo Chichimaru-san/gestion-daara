@@ -65,9 +65,6 @@ public class ProgressionView extends JPanel {
         }
     }
 
-    // ──────────────────────────────────────────
-    //  FORMULAIRE
-    // ──────────────────────────────────────────
     private JPanel creerPanneauFormulaire() {
         JPanel panel = new JPanel(new GridLayout(6, 2, 8, 8));
         panel.setBorder(BorderFactory.createTitledBorder("Informations Progression"));
@@ -106,9 +103,6 @@ public class ProgressionView extends JPanel {
         return panel;
     }
 
-    // ──────────────────────────────────────────
-    //  BOUTONS
-    // ──────────────────────────────────────────
     private JPanel creerPanneauBoutons() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
@@ -169,9 +163,6 @@ public class ProgressionView extends JPanel {
         return panel;
     }
 
-    // ──────────────────────────────────────────
-    //  RECHERCHE PAR TALIBE (en bas)
-    // ──────────────────────────────────────────
     private JPanel creerPanneauRecherche() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         panel.setBorder(BorderFactory.createTitledBorder("Recherche par talibe"));
@@ -196,9 +187,6 @@ public class ProgressionView extends JPanel {
         return panel;
     }
 
-    // ──────────────────────────────────────────
-    //  TABLEAU
-    // ──────────────────────────────────────────
     private JScrollPane creerPanneauTableau() {
         String[] colonnes = {"ID", "Talibe", "Sourate", "Nb Versets", "Date Eval.", "Appreciation"};
         tableModel = new DefaultTableModel(colonnes, 0) {
@@ -220,9 +208,6 @@ public class ProgressionView extends JPanel {
         return new JScrollPane(table);
     }
 
-    // ──────────────────────────────────────────
-    //  UTILITAIRES
-    // ──────────────────────────────────────────
 
     private String getMatriculeSelectionne() {
         Talibe t = (Talibe) comboTalibe.getSelectedItem();
