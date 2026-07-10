@@ -18,16 +18,16 @@ import java.awt.*;
 
 @Getter
 public class TalibeView extends JPanel {
-
-    // Table modele lecture seule
-    private final DefaultTableModel modele = new DefaultTableModel(new String[]{
-            "Matricule", "Prenom", "Nom","Date Naissance","Classe", "Tuteur", "Telephone Tuteur"
-    }, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false; // empeche l'edition dans la table
-        }
-    };
+	//modifier par gessy j'ai remplace la declaration du modele
+	private final DefaultTableModel modele = new DefaultTableModel(new String[]{
+			//modifier par gessy : pour voir le niveau de la classe
+			"Matricule", "Prenom", "Nom", "Date Naissance", "Classe", "Niveau", "Tuteur", "Telephone Tuteur"
+	}, 0) {
+	    @Override
+	    public boolean isCellEditable(int row, int column) {
+	        return false;
+	    }
+	};
     private final JTable table = new JTable(modele); //creation de la table à partir du model
 
     // Recherche - Composants
@@ -155,16 +155,17 @@ public class TalibeView extends JPanel {
 
     /** Remplit la table à partir des talibes fournies par le contrôleur. */
     public void afficher(List<Talibe> talibes) {
-        modele.setRowCount(0); // reinitialisation de la table
-        for (Talibe t : talibes) { // affichage de chaque objet Talibe
+        modele.setRowCount(0);
+        for (Talibe t : talibes) {
             modele.addRow(new Object[]{
                     t.getMatricule(),
                     t.getPrenom(),
                     t.getNom(),
                     t.getDateNaissance(),
-                    t.getClasse(),
+                    t.getClasse() != null ? t.getClasse().getLibelle() : "",
+                    t.getClasse() != null ? t.getClasse().getNiveau() : "",
                     t.getNomTuteur(),
-                    t.getTelephoneTuteur(),
+                    t.getTelephoneTuteur()
             });
         }
     }

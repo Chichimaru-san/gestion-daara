@@ -1,29 +1,35 @@
 package sn.l2gl.hejg.daara.controller;
 
-
-import sn.l2gl.hejg.daara.Exception.SuppressionImpossibleException;
 import sn.l2gl.hejg.daara.enums.Niveau;
+import sn.l2gl.hejg.daara.exception.SuppressionImpossibleException;
 import sn.l2gl.hejg.daara.model.dao.ClasseDao;
+import sn.l2gl.hejg.daara.model.dao.MaitreDao;
 import sn.l2gl.hejg.daara.model.models.Classe;
+import sn.l2gl.hejg.daara.model.models.Maitre;
 import sn.l2gl.hejg.daara.view.ClasseView;
 
 import javax.swing.*;
 import java.util.List;
 
-
+//modification de la classe ClasseController
 public class ClasseController {
 
-    private final ClasseDao dao = new ClasseDao();
+    private final ClasseDao  dao       = new ClasseDao();
+    private final MaitreDao  maitreDao = new MaitreDao();
     private final ClasseView vue;
-
-
     private Classe enCours;
 
     public ClasseController(ClasseView vue) {
         this.vue = vue;
 
+        // Charger les maitres dans le comboBox au demarrage
+        vue.chargerMaitres(maitreDao.listerTous());
+
         vue.getBoutonChercher().addActionListener(e -> rechercher());
-        vue.getBoutonTout().addActionListener(e -> { vue.getChampRecherche().setText(""); rafraichir(); });
+        vue.getBoutonTout().addActionListener(e -> {
+            vue.getChampRecherche().setText("");
+            rafraichir();
+        });
         vue.getBoutonNouveau().addActionListener(e -> reinitialiser());
         vue.getBoutonEnregistrer().addActionListener(e -> enregistrer());
         vue.getBoutonSupprimer().addActionListener(e -> supprimer());
@@ -56,26 +62,30 @@ public class ClasseController {
     }
 
     private void enregistrer() {
-        String code = vue.getChampCode().getText().trim();
+        String code    = vue.getChampCode().getText().trim();
         String libelle = vue.getChampLibelle().getText().trim();
-        Niveau niveau = (Niveau) vue.getChampNiveau().getSelectedItem();
+        Niveau niveau  = (Niveau) vue.getChampNiveau().getSelectedItem();
+        Maitre maitre  = (Maitre) vue.getChampMaitre().getSelectedItem();
 
-        if (code.isEmpty() || libelle.isEmpty() || niveau == null) {
-            JOptionPane.showMessageDialog(vue, "Le code, le libellé et le niveau sont obligatoires.",
-                    "Validation", JOptionPane.WARNING_MESSAGE);
+        if (code.isEmpty() || libelle.isEmpty() || niveau == null || maitre == null) {
+            JOptionPane.showMessageDialog(vue,
+                "Le code, le libelle, le niveau et le maitre sont obligatoires.",
+                "Validation", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (enCours == null) {
             if (dao.trouver(code).isPresent()) {
-                JOptionPane.showMessageDialog(vue, "Ce code de Classe existe déjà.",
-                        "Validation", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(vue,
+                    "Ce code de Classe existe deja.",
+                    "Validation", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            dao.inserer(new Classe(code, libelle, niveau));
+            dao.inserer(new Classe(code, libelle, niveau, maitre, null));
         } else {
             enCours.setLibelle(libelle);
-            enCours.setNiveau(niveau); // oublié dans la version précédente
+            enCours.setNiveau(niveau);
+            enCours.setMaitre(maitre);
             dao.modifier(enCours);
         }
 
@@ -86,12 +96,13 @@ public class ClasseController {
     private void supprimer() {
         String code = vue.getCodeSelectionne();
         if (code == null) {
-            JOptionPane.showMessageDialog(vue, "Sélectionnez une classe à supprimer.",
-                    "Information", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(vue,
+                "Selectionnez une classe a supprimer.",
+                "Information", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         int confirmation = JOptionPane.showConfirmDialog(vue,
-                "Supprimer la classe « " + code + " » ?",
+                "Supprimer la classe " + code + " ?",
                 "Confirmation", JOptionPane.YES_NO_OPTION);
         if (confirmation != JOptionPane.YES_OPTION) return;
 
@@ -101,13 +112,14 @@ public class ClasseController {
             rafraichir();
         } catch (SuppressionImpossibleException ex) {
             JOptionPane.showMessageDialog(vue,
-                    "Suppression impossible !",
-                    "Erreur", JOptionPane.ERROR_MESSAGE);
+                "Suppression impossible : des talibes sont rattaches a cette classe !",
+                "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void reinitialiser() {
         enCours = null;
+        vue.chargerMaitres(maitreDao.listerTous());
         vue.reinitialiser();
     }
 }

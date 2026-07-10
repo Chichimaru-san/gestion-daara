@@ -2,10 +2,9 @@ package sn.l2gl.hejg.daara.model.dao;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import sn.l2gl.hejg.daara.Exception.ClasseDejaExistantException;
-import sn.l2gl.hejg.daara.Exception.ClasseIntrouvableException;
-import sn.l2gl.hejg.daara.Exception.SuppressionImpossibleException;
-import sn.l2gl.hejg.daara.model.dao.Dao;
+import sn.l2gl.hejg.daara.exception.ClasseDejaExistantException;//modification sur l'import mal fait des trois exceptions
+import sn.l2gl.hejg.daara.exception.ClasseIntrouvableException;
+import sn.l2gl.hejg.daara.exception.SuppressionImpossibleException;
 import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.util.HibernateUtil;
 
@@ -49,7 +48,7 @@ public class ClasseDao implements Dao<Classe,String> {
 
     @Override
     public Optional<Classe> modifier(Classe entite) {
-        if (trouver(entite.getCode()).isEmpty()) {
+        if (trouver(entite.getCode()).isEmpty()){
             throw new ClasseIntrouvableException(entite.getCode());
         }
         try (Session session = ouvrir()) {
@@ -59,32 +58,48 @@ public class ClasseDao implements Dao<Classe,String> {
             return Optional.of(classe);
         }
     }
-
+    
+    /*
+     * modifcation par gessy
+     * remplacement de la methode NombreTalibes par ce qui suit
+     */
     public long NombreTalibes(Classe entite) {
         if (trouver(entite.getCode()).isEmpty()) {
             throw new ClasseIntrouvableException(entite.getCode());
         }
-        return entite.getTalibe().size();
+        // Compter via une requete HQL avec une session ouverte
+        try (Session session = ouvrir()) {
+            return session.createQuery(
+                "select count(t) from Talibe t where t.classe.code = :code",
+                Long.class)
+                .setParameter("code", entite.getCode())
+                .uniqueResult();
+        }
     }
 
     @Override
-    public Boolean supprimer(String code) {
+    public Optional<Boolean> supprimer(String code) {
         if (trouver(code).isEmpty()) {
             throw new ClasseIntrouvableException(code);
         }
-        try (Session session = ouvrir()) {
-            Classe classe = session.find(Classe.class, code); // récupère l'entité à supprimer
-            if (classe == null) {
-                return false; // rien à supprimer : le code n'existe pas
-            }
-            if (NombreTalibes(classe) > 0) {
-                throw new SuppressionImpossibleException(classe.getCode());
-            }
-            Transaction tx = session.beginTransaction(); // démarre la transaction
-            session.remove(classe); // marque l'entité pour suppression
-            tx.commit(); // valide la suppression en base
-            return true;
+        if (trouver(code).isPresent()) {
+            return trouver(code).map(entite -> {
+                if (NombreTalibes(entite) > 0) {
+                    throw new SuppressionImpossibleException(entite.getCode());
+                }
+                try (Session session = ouvrir()) {
+                    Classe classe = session.find(Classe.class, code); // récupère l'entité à supprimer
+                    if (classe == null) {
+                        return false; // rien à supprimer : le code n'existe pas
+                    }
+                    Transaction tx = session.beginTransaction(); // démarre la transaction
+                    session.remove(classe); // marque l'entité pour suppression
+                    tx.commit(); // valide la suppression en base
+                    return true;
+                }
+            });
         }
+        return Optional.of(false);
     }
 
     public List<Classe> rechercherParLibellle(String libelle) throws ClasseIntrouvableException {  // par critère
@@ -93,11 +108,11 @@ public class ClasseDao implements Dao<Classe,String> {
                             "from Classe c where lower(c.libelle) like lower(:n) order by c.libelle",
                             Classe.class)
                     .setParameter("n", "%" + libelle + "%").list();
-        } catch (ClasseIntrouvableException e) {
+        }catch (ClasseIntrouvableException e){
             throw new ClasseIntrouvableException(e.getMessage());
         }
     }
-}
 
+}
 
 

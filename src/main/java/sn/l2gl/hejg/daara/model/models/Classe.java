@@ -27,28 +27,24 @@ public class Classe {
     @Enumerated(EnumType.STRING)
     @Column(length = 200)
     private Niveau niveau;
-
-
-    @ManyToOne(fetch = FetchType.LAZY,optional = false)
-    @JoinColumn(name = "maitre_matricule", nullable = false, foreignKey = @ForeignKey(name = "fk_maitre_classe"))
+    //modifier par gessy, ajout de EAGEr a la place de LAZY qui va charger la maitre en meme temps
+    // que  la classe
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "maitre_matricule", nullable = false,
+        foreignKey = @ForeignKey(name = "fk_maitre_classe"))
     private Maitre maitre;
 
     @OneToMany(mappedBy = "classe", fetch = FetchType.LAZY)
     private List<Talibe> talibe;
 
     public Classe(String code, String libelle, Niveau niveau) {
-        this.code =  code;
+        this.code = code;
         this.libelle = libelle;
         this.niveau = niveau;
     }
-
-
-//    @Override
-
-//    public String toString() {
-//        return "Classe{" +
-//                "code=" + code +
-//                ", libelle='" + libelle + '\'' +
-//                '}';
-//    }
+    //ajout de toString pour permetre d'afficher la liste des classes
+    @Override
+    public String toString() {
+        return code + " - " + libelle;
+    }
 }
