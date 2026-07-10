@@ -1,4 +1,4 @@
-package sn.l2gl.hejg.daara.exception;
+package sn.l2gl.hejg.daara.Exception;
 
 public class TalibeIntrouvableException extends RuntimeException {
     public TalibeIntrouvableException(String matricule) {

@@ -1,4 +1,4 @@
-package sn.l2gl.hejg.daara.exception;
+package sn.l2gl.hejg.daara.Exception;
 
 public class TalibeDejaExistantException extends DaaraException {
     public TalibeDejaExistantException(String matricule) {
