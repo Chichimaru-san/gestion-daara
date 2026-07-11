@@ -1,4 +1,4 @@
-package sn.l2gl.hejg.daara.Exception;
+package sn.l2gl.hejg.daara.exception;
 
 public class DaaraException extends RuntimeException
 {

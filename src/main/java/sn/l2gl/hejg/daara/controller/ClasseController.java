@@ -6,9 +6,13 @@ import sn.l2gl.hejg.daara.model.dao.ClasseDao;
 import sn.l2gl.hejg.daara.model.dao.MaitreDao;
 import sn.l2gl.hejg.daara.model.models.Classe;
 import sn.l2gl.hejg.daara.model.models.Maitre;
+import sn.l2gl.hejg.daara.util.CsvExporter;
 import sn.l2gl.hejg.daara.view.ClasseView;
 
 import javax.swing.*;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 //modification de la classe ClasseController
@@ -33,6 +37,7 @@ public class ClasseController {
         vue.getBoutonNouveau().addActionListener(e -> reinitialiser());
         vue.getBoutonEnregistrer().addActionListener(e -> enregistrer());
         vue.getBoutonSupprimer().addActionListener(e -> supprimer());
+        vue.getBoutonExporter().addActionListener(e -> exporter());
         vue.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) remplirDepuisSelection();
         });
@@ -61,6 +66,59 @@ public class ClasseController {
         });
     }
 
+    private void afficherAvertissement(String msg) {
+        JOptionPane.showMessageDialog(vue, msg, "Avertissement", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void exporter() {
+        int nbLignes = vue.getModele().getRowCount();
+        if (nbLignes == 0) {
+            afficherAvertissement("Aucune donnée à exporter.");
+            return;
+        }
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Enregistrer le CSV des Classes");
+        chooser.setSelectedFile(new File("classes.csv"));
+
+        if (chooser.showSaveDialog(vue) != JFileChooser.APPROVE_OPTION)
+            return;
+
+        File fichier = chooser.getSelectedFile();
+        if (!fichier.getName().toLowerCase().endsWith(".csv"))
+            fichier = new File(fichier.getAbsolutePath() + ".csv");
+
+        String[] entetes = { "code", "libelle", "niveau", "maitre" };
+        List<String[]> lignes = new ArrayList<>();
+        for (int i = 0; i < nbLignes; i++) {
+            lignes.add(new String[] {
+                    valOuVide(vue.getModele().getValueAt(i, 0)),
+                    valOuVide(vue.getModele().getValueAt(i, 1)),
+                    valOuVide(vue.getModele().getValueAt(i, 2)),
+                    valOuVide(vue.getModele().getValueAt(i, 3))
+            });
+        }
+
+        try {
+            CsvExporter.exporter(fichier, entetes, lignes);
+            afficherInfo("Export réussi :\n" + fichier.getAbsolutePath());
+        } catch (IOException ex) {
+            afficherErreur("Erreur lors de l'export : " + ex.getMessage());
+        }
+    }
+
+    private String valOuVide(Object val) {
+        return val == null ? "" : val.toString();
+    }
+
+    private void afficherInfo(String msg) {
+        JOptionPane.showMessageDialog(vue, msg, "Information", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void afficherErreur(String msg) {
+        JOptionPane.showMessageDialog(vue, msg, "Erreur", JOptionPane.ERROR_MESSAGE);
+    }
+    
     private void enregistrer() {
         String code    = vue.getChampCode().getText().trim();
         String libelle = vue.getChampLibelle().getText().trim();

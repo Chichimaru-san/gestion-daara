@@ -5,9 +5,9 @@
 		<!-- Connexion à PostgreSQL -->
 		<property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
 		<property name="hibernate.connection.url">
-			jdbc:postgresql://localhost:5432/db_daara</property>
+			jdbc:postgresql://localhost:5432/Db_Daara</property>
 		<property name="hibernate.connection.username">postgres</property>
-		<property name="hibernate.connection.password">admin@</property>
+		<property name="hibernate.connection.password">passer</property>
 		<property name="hibernate.dialect">
 			org.hibernate.dialect.PostgreSQLDialect</property>
 
