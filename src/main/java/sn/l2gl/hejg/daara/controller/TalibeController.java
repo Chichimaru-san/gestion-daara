@@ -235,7 +235,7 @@ public class TalibeController {
 			for (Talibe t : talibes) {
 
 				lignes.add(new String[] { t.getMatricule(), t.getPrenom(), t.getNom(),
-						String.valueOf(t.getDateNaissance()), t.getClasse().getLibelle(), t.getNomTuteur(),
+						String.valueOf(t.getDateNaissance()), t.getClasse().getCode(), t.getNomTuteur(),
 						t.getTelephoneTuteur() });
 			}
 
