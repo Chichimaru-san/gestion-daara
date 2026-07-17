@@ -171,7 +171,7 @@ public class TalibeController {
 
 		}
 
-		if (view.getChampTelephoneTuteur().getText().trim().matches("\\d{9}")) {
+		if (!view.getChampTelephoneTuteur().getText().trim().matches("\\d{9}")) {
 			return "Le numero de telephone du tuteur doit contenir exactement 9 chiffres";
 		}
 
@@ -209,11 +209,11 @@ public class TalibeController {
 	}
 
 	// exporter csv
-	// TODO: comment that part
 	private void exporter() {
 
 		JFileChooser chooser = new JFileChooser();
 		chooser.setDialogTitle("Exporter talibes");
+		chooser.setSelectedFile(new File("talibes.csv"));
 
 		int choix = chooser.showSaveDialog(view);
 
