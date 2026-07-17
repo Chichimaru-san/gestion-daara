@@ -171,7 +171,7 @@ public class TalibeController {
 
 		}
 
-		if (!view.getChampTelephoneTuteur().getText().trim().matches("\\d{9}")) {
+		(!view.getChampTelephoneTuteur().getText().trim().matches("7\\d{8}")) {
 			return "Le numero de telephone du tuteur doit contenir exactement 9 chiffres";
 		}
 
