@@ -86,7 +86,16 @@ public class MaitreControler {
 			vue.getChampNomComplet().requestFocusInWindow();
 			return;
 		}
-
+		if (telephone.isEmpty()) {
+			afficherAvertissement("Le téléphone est obligatoire.");
+			vue.getChampTelephone().requestFocusInWindow();
+			return;
+		}
+		if (!telephone.matches("\\d{9,15}")) {
+			afficherAvertissement("Le téléphone doit contenir uniquement des chiffres (9 à 15 caractères).");
+			vue.getChampTelephone().requestFocusInWindow();
+			return;
+		}
 		if (enCours == null) {
 
 			Maitre nouveau = new Maitre(matricule, nomComplet, telephone, null);

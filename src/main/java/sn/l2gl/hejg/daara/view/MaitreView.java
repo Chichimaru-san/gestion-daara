@@ -71,10 +71,11 @@ public class MaitreView extends JPanel {
 		return panneau;
 	}
 
-	/* ── Formulaire de saisie ── */
+
 	private JPanel creerFormulaire() {
 		JPanel saisie = new JPanel(new GridLayout(3, 2, 10, 8));
 		saisie.setBorder(BorderFactory.createTitledBorder("Détail Maître"));
+
 
 		saisie.add(new JLabel("Matricule :"));
 		saisie.add(champMatricule);
