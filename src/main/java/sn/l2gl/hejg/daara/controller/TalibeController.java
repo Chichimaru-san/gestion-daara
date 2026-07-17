@@ -1,6 +1,5 @@
 package sn.l2gl.hejg.daara.controller;
 
-import com.github.lgooddatepicker.components.DatePicker;
 import sn.l2gl.hejg.daara.exception.TalibeIntrouvableException;
 import sn.l2gl.hejg.daara.model.dao.TalibeDao;
 import sn.l2gl.hejg.daara.model.models.Classe;
@@ -44,7 +43,7 @@ public class TalibeController {
 			view.getChampRechercheNom().setText("");
 			rafraichir();
 		});
-		view.getBoutonNouveau().addActionListener(e -> reinitialiser());
+		view.getBoutonEffacer().addActionListener(e -> reinitialiser());
 		view.getBoutonEnregistrer().addActionListener(e -> enregistrer());
 		view.getBoutonSupprimer().addActionListener(e -> supprimer());
 		view.getBoutonExporter().addActionListener(e -> exporter());

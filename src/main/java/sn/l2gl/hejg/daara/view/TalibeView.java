@@ -39,7 +39,7 @@ public class TalibeView extends JPanel {
     private final JTextField champTelephoneTuteur = new JTextField(20);
 
     // Formulaire - button
-    private final JButton boutonNouveau = new JButton("Nouveau");
+    private final JButton boutonEffacer = new JButton("Effacer");
     private final JButton boutonEnregistrer = new JButton("Enregistrer"); 
     private final JButton boutonSupprimer = new JButton("Supprimer");
     private final JButton boutonExporter = new JButton("Exporter"); 
@@ -105,7 +105,7 @@ public class TalibeView extends JPanel {
 
         // ── Alignement modifié : FlowLayout.CENTER pour centrer les boutons ──
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        actions.add(boutonNouveau);
+        actions.add(boutonEffacer);
         actions.add(boutonEnregistrer);
         actions.add(boutonSupprimer);
         actions.add(boutonExporter);
@@ -114,7 +114,7 @@ public class TalibeView extends JPanel {
         bas.add(saisie, BorderLayout.CENTER);
         bas.add(actions, BorderLayout.SOUTH);
 
-        UiThemeManager.appliquerBouton(boutonNouveau);
+        UiThemeManager.appliquerBouton(boutonEffacer);
         UiThemeManager.appliquerBouton(boutonEnregistrer);
         UiThemeManager.appliquerBouton(boutonSupprimer);
         UiThemeManager.appliquerBouton(boutonExporter);
