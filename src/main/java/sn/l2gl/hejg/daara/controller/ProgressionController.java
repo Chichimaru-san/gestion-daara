@@ -26,9 +26,6 @@ public class ProgressionController {
         vue.chargerTalibes(talibeDao.listerTous());
     }
 
-    // ──────────────────────────────────────────
-    //  AJOUTER
-    // ──────────────────────────────────────────
 
     public boolean ajouterProgression(String matricule, String sourate,
                                        String nombreVersets, String date,
@@ -73,9 +70,6 @@ public class ProgressionController {
         }
     }
 
-    // ──────────────────────────────────────────
-    //  SUPPRIMER
-    // ──────────────────────────────────────────
 
     public boolean supprimerProgression(String id) {
         if (id == null || id.isBlank()) {
@@ -101,9 +95,6 @@ public class ProgressionController {
         }
     }
 
-    // ──────────────────────────────────────────
-    //  RECHERCHER
-    // ──────────────────────────────────────────
 
     public List<Progression> rechercherParTalibe(String matricule) {
         if (matricule == null || matricule.isBlank()) {
@@ -119,17 +110,11 @@ public class ProgressionController {
         return resultats;
     }
 
-    // ──────────────────────────────────────────
-    //  LISTER TOUT
-    // ──────────────────────────────────────────
 
     public List<Progression> listerTout() {
         return dao.listerTout();
     }
 
-    // ──────────────────────────────────────────
-    //  CONSTRUCTION OBJET (logique métier)
-    // ──────────────────────────────────────────
 
     private Progression construire(Long id, String matricule, String sourate,
                                     String nombreVersets, String date,
@@ -138,7 +123,6 @@ public class ProgressionController {
             throw new ProgressionInvalideException("Le matricule du talibé est obligatoire.");
         }
 
-        // Charger le Talibé depuis la BDD
         Talibe talibe;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             talibe = session.find(Talibe.class, matricule);

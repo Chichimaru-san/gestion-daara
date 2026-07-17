@@ -12,6 +12,9 @@ import sn.l2gl.hejg.daara.view.ProgressionView;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -69,8 +72,32 @@ public class Main {
                     g2d.fillRect(0, 0, getWidth(), getHeight());
                 }
             };
-            headerPanel.setPreferredSize(new Dimension(frame.getWidth(), 75));
+            headerPanel.setPreferredSize(new Dimension(frame.getWidth(), 85)); // Légèrement agrandi pour le logo (85px)
             headerPanel.setBorder(new EmptyBorder(12, 20, 12, 20));
+
+            // Chargement et redimensionnement du logo
+            ImageIcon logoIcon = null;
+            try {
+                // Charge le fichier "logo.png" (ou change l'extension ici si c'est .jpg, .jpeg, etc.)
+                URL imgURL = Main.class.getResource("/logo/logo.png"); 
+                if (imgURL != null) {
+                    ImageIcon tempIcon = new ImageIcon(imgURL);
+                    // Redimensionne à 55x55 pixels pour un rendu propre dans le header
+                    Image scaledImg = tempIcon.getImage().getScaledInstance(55, 55, Image.SCALE_SMOOTH);
+                    logoIcon = new ImageIcon(scaledImg);
+                }
+            } catch (Exception e) {
+                System.err.println("Impossible de charger le logo : " + e.getMessage());
+            }
+
+            // Panel pour aligner le logo et les textes du titre à gauche
+            JPanel logoAndTextPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+            logoAndTextPanel.setOpaque(false);
+
+            if (logoIcon != null) {
+                JLabel logoLabel = new JLabel(logoIcon);
+                logoAndTextPanel.add(logoLabel);
+            }
 
             JLabel titre = new JLabel("DAARA HEJG", SwingConstants.LEFT);
             titre.setFont(new Font("Segoe UI", Font.BOLD, 22));
@@ -86,7 +113,9 @@ public class Main {
             textHeader.setOpaque(false);
             textHeader.add(titre);
             textHeader.add(sousTitre);
-            headerPanel.add(textHeader, BorderLayout.WEST);
+            
+            logoAndTextPanel.add(textHeader);
+            headerPanel.add(logoAndTextPanel, BorderLayout.WEST);
 
             JLabel connectionBadge = new JLabel("● CONNECTE A HIBERNATE",
                 SwingConstants.RIGHT);
@@ -97,7 +126,7 @@ public class Main {
 
             frame.add(headerPanel, BorderLayout.NORTH);
 
-         // ── Onglets ──
+            // ── Onglets ──
             JTabbedPane onglets = new JTabbedPane();
             onglets.setFont(new Font("Segoe UI", Font.BOLD, 13));
             onglets.setBackground(GRIS_CLAIR);
@@ -114,7 +143,8 @@ public class Main {
             new sn.l2gl.hejg.daara.controller.TalibeController(talibeView);
 
             // ── Ajouter les vues aux onglets ──
-            onglets.addTab("Accueil",     creerPanneauAccueil());
+            // On passe l'objet 'onglets' pour permettre la redirection depuis l'accueil
+            onglets.addTab("Accueil",     creerPanneauAccueil(onglets));
             onglets.addTab("Maitre",      maitreView);
             onglets.addTab("Classe",      classeView);
             onglets.addTab("Talibe",      talibeView);
@@ -151,7 +181,7 @@ public class Main {
     }
 
     // ── Page d'accueil ──
-    private static JPanel creerPanneauAccueil() {
+    private static JPanel creerPanneauAccueil(JTabbedPane onglets) {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBackground(BLANC);
 
@@ -176,7 +206,7 @@ public class Main {
         JLabel descLabel = new JLabel(
             "<html><center>"
             + "Application de gestion d'une ecole coranique (Daara).<br><br>"
-            + "Cliquez sur un onglet ci-dessus pour acceder a un module."
+            + "Cliquez sur un onglet ci-dessus ou sur un module ci-dessous pour y acceder."
             + "</center></html>",
             SwingConstants.CENTER);
         descLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
@@ -188,18 +218,23 @@ public class Main {
         modulesPanel.setOpaque(false);
         modulesPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         modulesPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        
+        // On associe chaque carte à son index d'onglet (1: Maitre, 2: Classe, 3: Talibe, 4: Progression)
         modulesPanel.add(creerCarteModule("Maitre",
             "Gestion des enseignants coraniques",
-            new Color(40, 115, 185)));
+            new Color(40, 115, 185), onglets, 1));
+            
         modulesPanel.add(creerCarteModule("Classe",
             "Gestion des groupes d'apprentissage",
-            new Color(46, 139, 87)));
+            new Color(46, 139, 87), onglets, 2));
+            
         modulesPanel.add(creerCarteModule("Talibe",
             "Gestion des eleves inscrits",
-            new Color(147, 112, 219)));
+            new Color(147, 112, 219), onglets, 3));
+            
         modulesPanel.add(creerCarteModule("Progression",
             "Suivi de memorisation du Coran",
-            BLEU_FONCE));
+            BLEU_FONCE, onglets, 4));
 
         // ── Separateur ──
         JSeparator sep = new JSeparator();
@@ -230,7 +265,7 @@ public class Main {
     }
 
     private static JPanel creerCarteModule(String nom, String description,
-                                            Color couleur) {
+                                           Color couleur, JTabbedPane onglets, int tabIndex) {
         JPanel carte = new JPanel();
         carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
         carte.setBackground(BLANC);
@@ -253,6 +288,34 @@ public class Main {
         carte.add(nomLabel);
         carte.add(Box.createVerticalStrut(8));
         carte.add(descLabel);
+
+        // Rendre la carte interactive
+        carte.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        carte.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // Change d'onglet actif dans le JTabbedPane principal
+                onglets.setSelectedIndex(tabIndex);
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                // Effet survol : Bordure plus épaisse, ajustement de l'empty border pour éviter que la carte ne bouge
+                carte.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(couleur, 3, true),
+                    BorderFactory.createEmptyBorder(14, 19, 14, 19)));
+                carte.setBackground(new Color(252, 253, 255));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                // Retour à l'état initial
+                carte.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(couleur, 2, true),
+                    BorderFactory.createEmptyBorder(15, 20, 15, 20)));
+                carte.setBackground(BLANC);
+            }
+        });
 
         return carte;
     }
