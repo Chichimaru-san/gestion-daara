@@ -75,7 +75,7 @@ public class MaitreControler {
 		String nomComplet = vue.getChampNomComplet().getText().trim();
 		String telephone = vue.getChampTelephone().getText().trim();
 
-		// ── Validation ──
+		// ── Validation de présence ──
 		if (matricule.isEmpty()) {
 			afficherAvertissement("Le matricule est obligatoire.");
 			vue.getChampMatricule().requestFocusInWindow();
@@ -91,13 +91,39 @@ public class MaitreControler {
 			vue.getChampTelephone().requestFocusInWindow();
 			return;
 		}
+
+		// ── CONTRÔLES SUR LE NOM COMPLET ──
+		
+		// 1. Longueur minimale (au moins 3 caractères pour éviter les initiales ou erreurs de frappe)
+		if (nomComplet.length() < 3) {
+			afficherAvertissement("Le nom complet doit contenir au moins 3 caractères.");
+			vue.getChampNomComplet().requestFocusInWindow();
+			return;
+		}
+
+		// 2. Anti-numérique (évite de mettre un matricule ou des nombres à la place du nom)
+		if (nomComplet.matches("^[0-9\\-+., ]+$")) {
+			afficherAvertissement("Le nom complet ne peut pas être composé uniquement de chiffres ou de symboles.");
+			vue.getChampNomComplet().requestFocusInWindow();
+			return;
+		}
+
+		// 3. Caractères autorisés (Lettres avec accents, espaces, tirets et apostrophes uniquement)
+		if (!nomComplet.matches("^[a-zA-Z áàâäãåçéèêëíìîïñóòôöõúùûüýÿæœÁÀÂÄÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝŸÆŒ\\-' ]+$")) {
+			afficherAvertissement("Le nom complet contient des caractères invalides (pas de @, #, $, %, etc.).");
+			vue.getChampNomComplet().requestFocusInWindow();
+			return;
+		}
+
+		// ── Validation du Téléphone ──
 		if (!telephone.matches("\\d{9,15}")) {
 			afficherAvertissement("Le téléphone doit contenir uniquement des chiffres (9 à 15 caractères).");
 			vue.getChampTelephone().requestFocusInWindow();
 			return;
 		}
-		if (enCours == null) {
 
+		// ── Enregistrement ou Modification ──
+		if (enCours == null) {
 			Maitre nouveau = new Maitre(matricule, nomComplet, telephone, null);
 			try {
 				dao.inserer(nouveau);
@@ -107,11 +133,10 @@ public class MaitreControler {
 				return;
 			}
 		} else {
-
 			enCours.setNomComplet(nomComplet);
 			enCours.setTelephone(telephone);
 			try {
-				dao.modifier(enCours); // retourne Optional<Maitre>, on ignore le retour ici
+				dao.modifier(enCours); 
 				afficherInfo("Maître « " + nomComplet + " » modifié avec succès.");
 			} catch (MaitreIntrouvableException ex) {
 				afficherErreur("Maître introuvable : " + ex.getMessage());
@@ -145,7 +170,7 @@ public class MaitreControler {
 		}
 	}
 
-// exporter
+	// exporter
 	private void exporter() {
 		int nbLignes = vue.getModele().getRowCount();
 		if (nbLignes == 0) {

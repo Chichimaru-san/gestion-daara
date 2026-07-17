@@ -38,6 +38,7 @@ public class ClasseView extends JPanel {
 	private final JButton boutonNouveau = new JButton("Nouveau");
 	private final JButton boutonEnregistrer = new JButton("Enregistrer");
 	private final JButton boutonSupprimer = new JButton("Supprimer");
+	private final JButton boutonExporter      = new JButton("Exporter CSV");
 
 	public ClasseView() {
 		UiThemeManager.appliquerPanelPrincipal(this);
@@ -91,6 +92,7 @@ public class ClasseView extends JPanel {
 		JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
 		actions.add(boutonNouveau);
 		actions.add(boutonEnregistrer);
+        actions.add(boutonExporter);
 		actions.add(boutonSupprimer);
 
 		JPanel bas = new JPanel(new BorderLayout());
@@ -99,6 +101,7 @@ public class ClasseView extends JPanel {
 
 		UiThemeManager.appliquerBouton(boutonNouveau);
 		UiThemeManager.appliquerBouton(boutonEnregistrer);
+		UiThemeManager.appliquerBouton(boutonExporter);
 		UiThemeManager.appliquerBouton(boutonSupprimer);
 
 		UiThemeManager.appliquerPanelSecondaire(saisie);
@@ -112,6 +115,8 @@ public class ClasseView extends JPanel {
 		return bas;
 	}
 
+
+	
 	/** Remplit la table à partir des classes fournies par le contrôleur. */
 	public void afficher(List<Classe> classes) {
 		modele.setRowCount(0);

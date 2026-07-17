@@ -21,7 +21,7 @@ public class ProgressionView extends JPanel {
 	private JComboBox<Talibe> comboTalibe;
 	private JTextField txtSourate;
 	private JTextField txtNombreVersets;
-	private DatePicker txtDateEvaluation;
+	private DatePicker txtDateEvaluation; 
 	private JTextField txtAppreciation;
 
 	// ── Recherche par Talibe ──
@@ -79,7 +79,7 @@ public class ProgressionView extends JPanel {
 		comboTalibe = new JComboBox<>();
 		txtSourate = new JTextField();
 		txtNombreVersets = new JTextField();
-		txtDateEvaluation = new DatePicker();
+		txtDateEvaluation = new DatePicker(); 
 		txtAppreciation = new JTextField();
 
 		txtId.setEditable(false);
@@ -132,7 +132,8 @@ public class ProgressionView extends JPanel {
 
 		btnAjouter.addActionListener(e -> {
 			if (controller.ajouterProgression(getMatriculeSelectionne(), txtSourate.getText().trim(),
-					txtNombreVersets.getText().trim(), txtDateEvaluation, txtAppreciation.getText().trim())) {
+					txtNombreVersets.getText().trim(), txtDateEvaluation,
+					txtAppreciation.getText().trim())) {
 				effacerFormulaire();
 				chargerTableau();
 			}
@@ -226,7 +227,7 @@ public class ProgressionView extends JPanel {
 		txtId.setText(tableModel.getValueAt(row, 0).toString());
 		txtSourate.setText(tableModel.getValueAt(row, 2).toString());
 		txtNombreVersets.setText(tableModel.getValueAt(row, 3).toString());
-
+		
 		Object dateObj = tableModel.getValueAt(row, 4);
 		if (dateObj instanceof LocalDate) {
 			txtDateEvaluation.setDate((LocalDate) dateObj);
@@ -235,7 +236,7 @@ public class ProgressionView extends JPanel {
 		} else {
 			txtDateEvaluation.setDate(null);
 		}
-
+		
 		Object appr = tableModel.getValueAt(row, 5);
 		txtAppreciation.setText(appr != null ? appr.toString() : "");
 	}
