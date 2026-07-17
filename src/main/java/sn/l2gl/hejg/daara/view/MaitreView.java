@@ -56,6 +56,7 @@ public class MaitreView extends JPanel {
 
     private JPanel creerPanneauTable() {
         JPanel panneauRecherche = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+        panneauRecherche.setBorder(BorderFactory.createTitledBorder("Rechercher par nom"));
         panneauRecherche.add(new JLabel("Recherche :"));
         panneauRecherche.add(champRecherche);
         panneauRecherche.add(boutonChercher);
