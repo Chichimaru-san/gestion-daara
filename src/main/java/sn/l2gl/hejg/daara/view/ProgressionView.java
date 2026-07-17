@@ -7,7 +7,11 @@ import sn.l2gl.hejg.daara.view.ui.UiThemeManager;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
+import com.github.lgooddatepicker.components.DatePicker;
+
 import java.awt.*;
+import java.time.LocalDate;
 import java.util.List;
 
 public class ProgressionView extends JPanel {
@@ -17,7 +21,7 @@ public class ProgressionView extends JPanel {
 	private JComboBox<Talibe> comboTalibe;
 	private JTextField txtSourate;
 	private JTextField txtNombreVersets;
-	private JTextField txtDateEvaluation;
+	private DatePicker txtDateEvaluation;
 	private JTextField txtAppreciation;
 
 	// ── Recherche par Talibe ──
@@ -75,7 +79,7 @@ public class ProgressionView extends JPanel {
 		comboTalibe = new JComboBox<>();
 		txtSourate = new JTextField();
 		txtNombreVersets = new JTextField();
-		txtDateEvaluation = new JTextField();
+		txtDateEvaluation = new DatePicker();
 		txtAppreciation = new JTextField();
 
 		txtId.setEditable(false);
@@ -89,7 +93,7 @@ public class ProgressionView extends JPanel {
 		panel.add(txtSourate);
 		panel.add(new JLabel("Nombre de versets :"));
 		panel.add(txtNombreVersets);
-		panel.add(new JLabel("Date evaluation (AAAA-MM-JJ) :"));
+		panel.add(new JLabel("Date evaluation :"));
 		panel.add(txtDateEvaluation);
 		panel.add(new JLabel("Appreciation :"));
 		panel.add(txtAppreciation);
@@ -99,7 +103,6 @@ public class ProgressionView extends JPanel {
 		UiThemeManager.appliquerComboBox(comboTalibe);
 		UiThemeManager.appliquerChampTexte(txtSourate);
 		UiThemeManager.appliquerChampTexte(txtNombreVersets);
-		UiThemeManager.appliquerChampTexte(txtDateEvaluation);
 		UiThemeManager.appliquerChampTexte(txtAppreciation);
 
 		return panel;
@@ -129,8 +132,7 @@ public class ProgressionView extends JPanel {
 
 		btnAjouter.addActionListener(e -> {
 			if (controller.ajouterProgression(getMatriculeSelectionne(), txtSourate.getText().trim(),
-					txtNombreVersets.getText().trim(), txtDateEvaluation.getText().trim(),
-					txtAppreciation.getText().trim())) {
+					txtNombreVersets.getText().trim(), txtDateEvaluation, txtAppreciation.getText().trim())) {
 				effacerFormulaire();
 				chargerTableau();
 			}
@@ -138,7 +140,7 @@ public class ProgressionView extends JPanel {
 
 		btnModifier.addActionListener(e -> {
 			if (controller.modifierProgression(txtId.getText().trim(), getMatriculeSelectionne(),
-					txtSourate.getText().trim(), txtNombreVersets.getText().trim(), txtDateEvaluation.getText().trim(),
+					txtSourate.getText().trim(), txtNombreVersets.getText().trim(), txtDateEvaluation,
 					txtAppreciation.getText().trim())) {
 				effacerFormulaire();
 				chargerTableau();
@@ -160,7 +162,6 @@ public class ProgressionView extends JPanel {
 
 	private JPanel creerPanneauRecherche() {
 		JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-		// Remplacement ici avec CustomBorder
 		panel.setBorder(new sn.l2gl.hejg.daara.view.ui.components.CustomBorder("Recherche par talibe"));
 
 		comboRechercheTalibe = new JComboBox<>();
@@ -225,7 +226,16 @@ public class ProgressionView extends JPanel {
 		txtId.setText(tableModel.getValueAt(row, 0).toString());
 		txtSourate.setText(tableModel.getValueAt(row, 2).toString());
 		txtNombreVersets.setText(tableModel.getValueAt(row, 3).toString());
-		txtDateEvaluation.setText(tableModel.getValueAt(row, 4).toString());
+
+		Object dateObj = tableModel.getValueAt(row, 4);
+		if (dateObj instanceof LocalDate) {
+			txtDateEvaluation.setDate((LocalDate) dateObj);
+		} else if (dateObj != null) {
+			txtDateEvaluation.setDate(LocalDate.parse(dateObj.toString()));
+		} else {
+			txtDateEvaluation.setDate(null);
+		}
+
 		Object appr = tableModel.getValueAt(row, 5);
 		txtAppreciation.setText(appr != null ? appr.toString() : "");
 	}
@@ -235,7 +245,7 @@ public class ProgressionView extends JPanel {
 		comboTalibe.setSelectedItem(p.getTalibe());
 		txtSourate.setText(p.getSourate());
 		txtNombreVersets.setText(String.valueOf(p.getNombreVersets()));
-		txtDateEvaluation.setText(p.getDateEvaluation().toString());
+		txtDateEvaluation.setDate(p.getDateEvaluation());
 		txtAppreciation.setText(p.getAppreciation() != null ? p.getAppreciation() : "");
 	}
 
@@ -243,7 +253,7 @@ public class ProgressionView extends JPanel {
 		txtId.setText("");
 		txtSourate.setText("");
 		txtNombreVersets.setText("");
-		txtDateEvaluation.setText("");
+		txtDateEvaluation.setDate(null);
 		txtAppreciation.setText("");
 		if (comboTalibe.getItemCount() > 0)
 			comboTalibe.setSelectedIndex(0);

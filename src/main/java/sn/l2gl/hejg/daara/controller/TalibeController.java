@@ -21,7 +21,7 @@ public class TalibeController {
 	private final TalibeView view;
 	// Ajouter de deux attributs
 	private final TalibeDao dao = new TalibeDao();
-	private final ClasseDao classeDao = new ClasseDao(); 
+	private final ClasseDao classeDao = new ClasseDao();
 
 	// Talibe en cours d'edition
 	private Talibe enCours;
@@ -128,22 +128,20 @@ public class TalibeController {
 	private String validerFormulaire() {
 
 		if (view.getChampMatricule().getText().trim().isEmpty()) {
-
 			return "Le matricule est obligatoire.";
 		}
 
-		if (view.getChampPrenom().getText().trim().isEmpty()) {
-
-			return "Le prénom est obligatoire.";
+		// ── Contrôle du Prénom (Interdit les chiffres et les caractères spéciaux)
+		if (!view.getChampPrenom().getText().trim().matches("^[a-zA-ZÀ-ÿ\\s'-]+$")) {
+			return "Le prénom est obligatoire et ne doit contenir que des lettres.";
 		}
 
-		if (view.getChampNom().getText().trim().isEmpty()) {
-
-			return "Le nom est obligatoire.";
+		// ── Contrôle du Nom (Interdit les chiffres et les caractères spéciaux)
+		if (!view.getChampNom().getText().trim().matches("^[a-zA-ZÀ-ÿ\\s'-]+$")) {
+			return "Le nom est obligatoire et ne doit contenir que des lettres.";
 		}
 
 		if (view.getChampDateNaissance().getDate() == null) {
-
 			return "La date de naissance est obligatoire.";
 		}
 
@@ -156,25 +154,21 @@ public class TalibeController {
 		}
 
 		if (view.getComboClasse().getSelectedItem() == null) {
-
 			return "Veuillez sélectionner une classe.";
 		}
 
-		if (view.getChampTuteur().getText().trim().isEmpty()) {
-
-			return "Le nom du tuteur est obligatoire.";
+		// ── Contrôle du Tuteur
+		if (!view.getChampTuteur().getText().trim().matches("^[a-zA-ZÀ-ÿ\\s'-]+$")) {
+			return "Le nom du tuteur est obligatoire et ne doit contenir que des lettres.";
 		}
 
 		if (view.getChampTelephoneTuteur().getText().trim().isEmpty()) {
-
 			return "Le numero du tuteur est obligatoire.";
-
 		}
 
 		if (!view.getChampTelephoneTuteur().getText().trim().matches("\\d{9}")) {
 			return "Le numero de telephone du tuteur doit contenir exactement 9 chiffres";
 		}
-
 		return null;
 	}
 
@@ -251,7 +245,7 @@ public class TalibeController {
 
 	private void reinitialiser() {
 		enCours = null;
-		view.chargerClasse(classeDao.listerTous()); //  ajouter de la ligne par gessy
+		view.chargerClasse(classeDao.listerTous()); // ajouter de la ligne par gessy
 		view.reinitialiser();
 	}
 

@@ -116,4 +116,16 @@ public class ProgressionDao {
 					.setParameter("mat", matriculeTalibe).list();
 		}
 	}
+
+	public boolean verifierDoublon(String matricule, String sourate, int nombreVersets) {
+		try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+			Long count = session
+					.createQuery("SELECT COUNT(p) FROM Progression p WHERE p.talibe.matricule = :mat "
+							+ "AND p.sourate = :sourate AND p.nombreVersets = :nbVersets", Long.class)
+					.setParameter("mat", matricule).setParameter("sourate", sourate)
+					.setParameter("nbVersets", nombreVersets).uniqueResult();
+
+			return count != null && count > 0;
+		}
+	}
 }
