@@ -1,7 +1,11 @@
 package sn.l2gl.hejg.daara.view;
+
 import lombok.Getter;
 import sn.l2gl.hejg.daara.enums.Niveau;
 import sn.l2gl.hejg.daara.model.models.Classe;
+import sn.l2gl.hejg.daara.model.models.Maitre;
+import sn.l2gl.hejg.daara.view.ui.UiThemeManager;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -10,99 +14,141 @@ import java.util.List;
 @Getter
 public class ClasseView extends JPanel {
 
-    // Table en lecture seule (l'édition passe par le formulaire)
-    private  final DefaultTableModel modele = new DefaultTableModel(new String[]{"Code", "Libellé","Niveau"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-    private final JTable table = new JTable(modele);
+	private final DefaultTableModel modele = new DefaultTableModel(
+			new String[] { "Code", "Libelle", "Niveau", "Maitre" }, 0) {
+		@Override
+		public boolean isCellEditable(int row, int column) {
+			return false;
+		}
+	};
+	private final JTable table = new JTable(modele);
 
-    // Recherche
-    private final JTextField champRecherche = new JTextField(20);
-    private final JButton boutonChercher = new JButton("Rechercher");
-    private final JButton boutonTout = new JButton("Tout afficher");
+	// Recherche - Composants
+	private final JTextField champRecherche = new JTextField(20);
+	private final JButton boutonChercher = new JButton("Rechercher");
+	private final JButton boutonTout = new JButton("Tout afficher");
 
-    // Formulaire
-    private final JTextField champCode = new JTextField(10);
-    private final JComboBox<Niveau> champNiveau = new JComboBox<>(Niveau.values());
-    private final JTextField champLibelle = new JTextField(20);
-    private final JButton boutonNouveau = new JButton("Nouveau");
-    private final JButton boutonEnregistrer = new JButton("Enregistrer");
-    private final JButton boutonSupprimer = new JButton("Supprimer");
+	// Formulaire - Field
+	private final JTextField champCode = new JTextField(10);
+	private final JTextField champLibelle = new JTextField(20);
+	private final JComboBox<Niveau> champNiveau = new JComboBox<>(Niveau.values());
+	private final JComboBox<Maitre> champMaitre = new JComboBox<>();
 
-    public ClasseView() {
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        add(construireRecherche(), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
-        add(construireFormulaire(), BorderLayout.SOUTH);
-    }
+	// Formulaire - Button
+	private final JButton boutonNouveau = new JButton("Nouveau");
+	private final JButton boutonEnregistrer = new JButton("Enregistrer");
+	private final JButton boutonSupprimer = new JButton("Supprimer");
+	private final JButton boutonExporter      = new JButton("Exporter CSV");
 
-    private JPanel construireRecherche() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Recherche par libellé"));
-        panel.add(new JLabel("Libellé :"));
-        panel.add(champRecherche);
-        panel.add(boutonChercher);
-        panel.add(boutonTout);
-        return panel;
-    }
+	public ClasseView() {
+		UiThemeManager.appliquerPanelPrincipal(this);
+		setLayout(new BorderLayout(10, 10));
+		setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		add(construireRecherche(), BorderLayout.NORTH);
+		add(new JScrollPane(table), BorderLayout.CENTER);
+		add(construireFormulaire(), BorderLayout.SOUTH);
+	}
 
-    private JPanel construireFormulaire() {
-        JPanel saisie = new JPanel(new GridLayout(2, 2, 10, 8));
-        saisie.setBorder(BorderFactory.createTitledBorder("classe"));
-        saisie.add(new JLabel("Code :"));
-        saisie.add(champCode);
-        saisie.add(new JLabel("Libellé :"));
-        saisie.add(champLibelle);
-        saisie.add(new JLabel("Niveau :"));
-        saisie.add(champNiveau);
+	/** Permet d'afficher les maîtres dans le combo box. */
+	public void chargerMaitres(List<Maitre> maitres) {
+		champMaitre.removeAllItems();
+		for (Maitre m : maitres) {
+			champMaitre.addItem(m);
+		}
+	}
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-        actions.add(boutonNouveau);
-        actions.add(boutonEnregistrer);
-        actions.add(boutonSupprimer);
+	// Search bar - Creation
+	private JPanel construireRecherche() {
+		JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
+		// Remplacement ici avec CustomBorder
+		panel.setBorder(new sn.l2gl.hejg.daara.view.ui.components.CustomBorder("Recherche par libelle"));
+		panel.add(new JLabel("Libelle :"));
+		panel.add(champRecherche);
+		panel.add(boutonChercher);
+		panel.add(boutonTout);
 
-        JPanel bas = new JPanel(new BorderLayout());
-        bas.add(saisie, BorderLayout.CENTER);
-        bas.add(actions, BorderLayout.SOUTH);
-        return bas;
-    }
+		UiThemeManager.appliquerPanelSecondaire(panel);
+		UiThemeManager.appliquerBouton(boutonChercher);
+		UiThemeManager.appliquerBouton(boutonTout);
+		UiThemeManager.appliquerChampTexte(champRecherche);
 
-    // --- Méthodes appelées par le contrôleur pour rafraîchir l'affichage ---
+		return panel;
+	}
+	// Formulaire - Creation
 
-    /** Remplit la table à partir des catégories fournies par le contrôleur. */
-    public void afficher(List<Classe> classe) {
-        modele.setRowCount(0);
-        for (Classe c : classe) {
-            modele.addRow(new Object[]{c.getCode(), c.getLibelle(), c.getNiveau()});
-        }
-    }
+	private JPanel construireFormulaire() {
+		JPanel saisie = new JPanel(new GridLayout(4, 2, 10, 8));
+		saisie.setBorder(BorderFactory.createTitledBorder("Classe"));
+		saisie.add(new JLabel("Code :"));
+		saisie.add(champCode);
+		saisie.add(new JLabel("Libelle :"));
+		saisie.add(champLibelle);
+		saisie.add(new JLabel("Niveau :"));
+		saisie.add(champNiveau);
+		saisie.add(new JLabel("Maitre :"));
+		saisie.add(champMaitre);
+
+		// Modification de l'alignement à CENTER et de l'espacement vertical à 10
+		JPanel actions = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+		actions.add(boutonNouveau);
+		actions.add(boutonEnregistrer);
+        actions.add(boutonExporter);
+		actions.add(boutonSupprimer);
+
+		JPanel bas = new JPanel(new BorderLayout());
+		bas.add(saisie, BorderLayout.CENTER);
+		bas.add(actions, BorderLayout.SOUTH);
+
+		UiThemeManager.appliquerBouton(boutonNouveau);
+		UiThemeManager.appliquerBouton(boutonEnregistrer);
+		UiThemeManager.appliquerBouton(boutonExporter);
+		UiThemeManager.appliquerBouton(boutonSupprimer);
+
+		UiThemeManager.appliquerPanelSecondaire(saisie);
+		UiThemeManager.appliquerPanelSecondaire(actions);
+
+		UiThemeManager.appliquerChampTexte(champCode);
+		UiThemeManager.appliquerChampTexte(champLibelle);
+		UiThemeManager.appliquerComboBox(champNiveau);
+		UiThemeManager.appliquerComboBox(champMaitre);
+
+		return bas;
+	}
 
 
-    /** Recopie une catégorie dans le formulaire (mode édition). */
-    public void remplir(Classe c) {
-        champCode.setText(c.getCode());
-        champCode.setEditable(false); // le code est la clé primaire : non modifiable
-        champLibelle.setText(c.getLibelle());
-        champNiveau.setSelectedItem(c.getNiveau());
-    }
+	
+	/** Remplit la table à partir des classes fournies par le contrôleur. */
+	public void afficher(List<Classe> classes) {
+		modele.setRowCount(0);
+		for (Classe c : classes) {
+			modele.addRow(new Object[] { c.getCode(), c.getLibelle(), c.getNiveau(),
+					c.getMaitre() != null ? c.getMaitre().getNomComplet() : "" });
+		}
+	}
 
-    /** Vide le formulaire (mode création). */
-    public void reinitialiser() {
-        champCode.setText("");
-        champCode.setEditable(true);
-        champLibelle.setText("");
-        champNiveau.setSelectedIndex(0);
-        table.clearSelection();
-        champCode.requestFocusInWindow();
-    }
+	/** Recopie une classe dans le formulaire (mode édition). */
+	public void remplir(Classe c) {
+		champCode.setText(c.getCode());
+		champCode.setEditable(false);
+		champLibelle.setText(c.getLibelle());
+		champNiveau.setSelectedItem(c.getNiveau());
+		champMaitre.setSelectedItem(c.getMaitre());
+	}
 
-    /** Code de la ligne sélectionnée dans la table, ou null si aucune. */
-    public String getCodeSelectionne() {
-        int ligne = table.getSelectedRow();
-        return ligne < 0 ? null : String.valueOf(modele.getValueAt(ligne, 0));
-    }
+	/** Vide le formulaire (mode création). */
+	public void reinitialiser() {
+		champCode.setText("");
+		champCode.setEditable(true);
+		champLibelle.setText("");
+		champNiveau.setSelectedIndex(0);
+		champMaitre.setSelectedIndex(champMaitre.getItemCount() > 0 ? 0 : -1);
+		table.clearSelection();
+		champCode.requestFocusInWindow();
+	}
+
+	/** Code de la ligne sélectionnée dans la table, ou null si aucune. */
+	public String getCodeSelectionne() {
+		int ligne = table.getSelectedRow();
+		return ligne < 0 ? null : String.valueOf(modele.getValueAt(ligne, 0));
+	}
 }

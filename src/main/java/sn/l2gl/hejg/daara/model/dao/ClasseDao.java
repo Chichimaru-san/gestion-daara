@@ -2,7 +2,7 @@ package sn.l2gl.hejg.daara.model.dao;
 
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import sn.l2gl.hejg.daara.exception.ClasseDejaExistantException;
+import sn.l2gl.hejg.daara.exception.ClasseDejaExistantException;//modification sur l'import mal fait des trois exceptions
 import sn.l2gl.hejg.daara.exception.ClasseIntrouvableException;
 import sn.l2gl.hejg.daara.exception.SuppressionImpossibleException;
 import sn.l2gl.hejg.daara.model.models.Classe;
@@ -58,17 +58,27 @@ public class ClasseDao implements Dao<Classe,String> {
             return Optional.of(classe);
         }
     }
-
+    
+    /*
+     * modifcation par gessy
+     * remplacement de la methode NombreTalibes par ce qui suit
+     */
     public long NombreTalibes(Classe entite) {
         if (trouver(entite.getCode()).isEmpty()) {
             throw new ClasseIntrouvableException(entite.getCode());
         }
-            return entite.getTalibe().size();
+        // Compter via une requete HQL avec une session ouverte
+        try (Session session = ouvrir()) {
+            return session.createQuery(
+                "select count(t) from Talibe t where t.classe.code = :code",
+                Long.class)
+                .setParameter("code", entite.getCode())
+                .uniqueResult();
+        }
     }
 
-    //TODO JEAN: changer la methode supprimer en un boolean, PAS UN OPT...
     @Override
-    public boolean supprimer(String code) {
+    public Optional<Boolean> supprimer(String code) {
         if (trouver(code).isEmpty()) {
             throw new ClasseIntrouvableException(code);
         }
@@ -92,14 +102,14 @@ public class ClasseDao implements Dao<Classe,String> {
         return Optional.of(false);
     }
 
-    public List<Classe> rechercherParLibellle(String libelle) {  // par critère
+    public List<Classe> rechercherParLibellle(String libelle) throws ClasseIntrouvableException {  // par critère
         try (Session s = ouvrir()) {
             return s.createQuery(
                             "from Classe c where lower(c.libelle) like lower(:n) order by c.libelle",
                             Classe.class)
                     .setParameter("n", "%" + libelle + "%").list();
-//        }catch (ClasseIntrouvableException e){
-//            throw new ClasseIntrouvableException(e.getMessage());
+        }catch (ClasseIntrouvableException e){
+            throw new ClasseIntrouvableException(e.getMessage());
         }
     }
 

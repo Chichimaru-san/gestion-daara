@@ -74,27 +74,24 @@ public class TalibeDao implements Dao<Talibe, String> {
             
         }
     }
-
+    //modifier par gessy
     @Override
-    public boolean supprimer(String matricule) {
+    public Optional<Boolean> supprimer(String matricule) {
         Transaction tx = null;
         try (Session session = ouvrir()) {
             tx = session.beginTransaction();
             Talibe talibeASupprimer = session.find(Talibe.class, matricule);
-            // verif existance talibe
             if (talibeASupprimer == null)
                 throw new TalibeIntrouvableException(matricule);
-            // supp
             session.remove(talibeASupprimer);
             tx.commit();
-            return true;
+            return Optional.of(true);
         } catch (Exception e) {
-            if (tx != null)
-                tx.rollback();
+            if (tx != null) tx.rollback();
             throw e;
         }
     }
-
+    
     public List<Talibe> rechercherParPrenom(String prenom) {
         try (Session session = ouvrir()) {
             return session.createQuery(

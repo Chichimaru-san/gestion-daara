@@ -15,7 +15,6 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(exclude = {"classe","progressions"})
 @EqualsAndHashCode(of = "matricule")
 public class Talibe {
 
@@ -38,8 +37,8 @@ public class Talibe {
     @Column(length = 9, name = "telephone_tuteur", nullable = false)
     private String telephoneTuteur;
 
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  //modification de .Lazy par EAGER qui ignifie que Hibernate charge le Maitre en même temps que la Classe
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "classe_code", nullable = false)
     private Classe classe;
 
@@ -50,5 +49,9 @@ public class Talibe {
     )
     private List<Progression> progressions = new ArrayList<>();
 
-
+    //modifier par gessy
+    @Override
+    public String toString() {
+        return matricule + " - " + prenom + " " + nom;
+    }
 }
